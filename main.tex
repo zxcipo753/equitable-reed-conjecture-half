@@ -1,0 +1,2188 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,hmargin=1.05in,top=1in,bottom=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,microtype,booktabs,enumitem}
+\usepackage[hidelinks,unicode]{hyperref}
+\hypersetup{
+  pdftitle={Equitable coloring at the local Reed midpoint for sufficiently large orders},
+  pdfauthor={Qian Peng and Peiwei Wu},
+  pdfsubject={Graph coloring and equitable partitions},
+  pdfkeywords={equitable coloring, Reed's conjecture, graph coloring, independent sets, list coloring}
+}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem*{corollary}{Corollary}
+\newtheorem*{claim}{Claim}
+\newtheorem*{criterion}{Criterion}
+\newtheorem*{principle}{Selection principle}
+\newtheorem*{obstruction}{Obstruction}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Ne}{N_{\mathrm e}}
+\newcommand{\Na}{N_{\mathrm a}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ceil}[1]{\lceil #1\rceil}
+\newcommand{\floor}[1]{\lfloor #1\rfloor}
+\newcommand{\ball}[2]{\mathcal B_{#1}(#2)}
+\setlist[enumerate]{leftmargin=*,itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{1.5em}
+\allowdisplaybreaks[1]
+\raggedbottom
+
+\title{Equitable coloring at the local Reed midpoint\\
+  for sufficiently large orders}
+\author{Qian Peng\thanks{Corresponding author. \href{mailto:qianpeng@student.unimelb.edu.au}{qianpeng@student.unimelb.edu.au}.} \and Peiwei Wu}
+\date{December 12, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $\omega_x$ be the largest order of a clique containing $x$, and put
+$K=\max_x\ceil{(d(x)+1+\omega_x)/2}$. We prove that every graph of
+sufficiently large order in terms of its maximum degree $\Delta$ admits
+an equitable $k$-coloring for every $k\ge K+2^{38}\ceil{D^{2/3}}$,
+where $D=\max(2,\Delta+1)$. The sizes of the labeled classes may be
+prescribed. We give explicit order bounds for existence and for a
+deterministic polynomial-time construction from the graph and the quotas.
+The leading coefficient $1/2$ in the saving from $\Delta+1$ toward the
+clique number is sharp even at arbitrarily large orders.
+
+The proof moves uncolored vertices by short paths, enlarges independent
+sets to their required sizes in expectation, and reserves two choices at
+selected vertices to correct the remaining discrepancies. A separate
+conversion for small components reduces the error to
+$O(\sqrt D\log^{3/2}(2D))$. We characterize failures for classes of size
+at most two and give failures at order $2\Delta+1$ with common class
+size three and linear slack above $K$.
+\end{abstract}
+
+\section{The midpoint and the size constraint}\label{sec:intro}
+
+A proper coloring of a finite simple graph $G$ partitions its vertices
+into independent sets. For $n=|V(G)|$ and $k\ge1$, an \emph{equitable
+prescription} is a vector of integers $(n_1,\ldots,n_k)$ with
+\[
+ n_i\in\{\floor{n/k},\ceil{n/k}\},\qquad \sum_{i=1}^k n_i=n.
+\]
+An equitable coloring realizes one such vector. With a common palette,
+permuting the names of its classes realizes any other one. We keep the
+labels throughout the construction, since the sizes of some classes will
+be fixed before those of the others.
+
+Write $\Delta=\Delta(G)$, $\omega=\omega(G)$, $d(x)=|N(x)|$, and let
+$\omega_x$ denote the maximum order of a clique through $x$. For $n>0$ set
+\begin{equation}\label{eq:scale}
+\begin{aligned}
+ D&=\max(2,\Delta+1), & \ell&=\ceil{\log_2 D},\\
+ K&=\max_x\left\lceil\frac{d(x)+1+\omega_x}{2}\right\rceil,
+ &s&=2^{20}\ceil{D^{2/3}},\\
+ E&=2^{18}s, &h_0&=2^{31}\ceil{D\ell^3/s},\\
+ R&=2^{20h_0}, &\Ne&=D^{4R},\qquad \Na=2^{\Ne}.
+\end{aligned}
+\end{equation}
+Unmarked logarithms are natural. We use $[k]=\{1,\ldots,k\}$.
+
+\begin{theorem}[Equitable local midpoint]\label{thm:main}
+If $k\ge K+E$ and $n\ge\Ne$, then $G$ has a proper coloring with
+every prescribed equitable vector of class sizes. If also $n\ge\Na$,
+a uniform deterministic polynomial-time algorithm constructs such a
+coloring given only $G$, $k$, and the vector. In particular, the
+algorithm needs no clique oracle.
+
+For $k\ge n$ or $k\ge4D$, the same constructive conclusion holds at
+every order without the midpoint hypothesis. The latter range can be
+extended to $k\ge\max(1,2\Delta)$.
+\end{theorem}
+
+\begin{corollary}[Global midpoint and sharp coefficient]
+The same order bounds suffice for every
+\[
+ k\ge \left\lceil\frac{\Delta+1+\omega}{2}\right\rceil
+              +2^{38}\ceil{D^{2/3}}.
+\]
+For $D=\Delta+1$, no fixed $c>1/2$ permits a general sufficient bound
+$D-c(D-\omega)+o(D)$, even with an arbitrary lower bound on order
+depending on the degree, clique number, and palette size.
+\end{corollary}
+
+\begin{proof}
+The upper bound follows from $K\le\ceil{(\Delta+1+\omega)/2}$.
+For $D=\Delta+1$ this rounded midpoint is
+$D-\floor{(D-\omega)/2}$, and $E=O(D^{2/3})=o(D)$.
+Replace each vertex of a five-cycle by a clique of order $u$, joining
+two cliques completely along each cycle edge. Here $D=3u$ and
+$\omega_x=\omega=2u$ everywhere. An independent set has size at most
+two, so every copy needs at least $\ceil{5u/2}$ colors. For $c>1/2$,
+$(3-c)u+o(u)$ falls below $5u/2$ by a quantity tending to infinity.
+Taking as many disjoint copies as necessary preserves the parameters
+and this lower bound. Section~\ref{sec:cycle} gives the exact equitable
+test on a single copy.
+\end{proof}
+
+\subsection{Comparison with ordinary and equitable coloring}
+
+Reed's conjecture \cite{reed} places the ordinary chromatic number at
+most at the rounded global midpoint. The local parameter $K$ in
+\eqref{eq:scale} is King's local strengthening of Reed's bound; see
+Edwards and King \cite{ek} for the local and superlocal framework.
+The distinction between the global
+and local expressions already matters on a star and a disjoint clique.
+In $K_{1,2t-1}\sqcup K_t$, $t\ge2$, the star gives the maximum degree
+and the clique gives the maximum clique order. The global midpoint is
+$\ceil{3t/2}$, whereas $K=t+1$. An equitable coloring with $t+1$
+colors exists even here. A smallest class has size two, so put the center
+with one clique vertex, give the other clique vertices distinct remaining
+names, and use leaves for every vacant place.
+
+The Hajnal--Szemer\'edi theorem \cite{hs} gives equitable coloring at
+every $k\ge\Delta+1$, with a polynomial-time construction due to
+Kierstead, Kostochka, Mydlarz, and Szemer\'edi \cite{kkms}. Thus for
+$\floor{(\Delta+1-\omega)/2}\le E$ the entire global range of the
+corollary is already covered at every order. Chen, Lih, and Wu
+\cite{clw} studied the boundary $k=\Delta$ for connected graphs (see
+\cite{clwproof} for a proof of their conjecture).
+Here the question concerns palettes that can be smaller than the
+maximum degree by a linear amount. In a complementary direction,
+Marashdeh \cite{marashdeh} proved a large-order square-root law
+$\chi_{\mathrm{e}}(G)=O(\chi(G)^{3/2}\sqrt{\Delta/\log\Delta})$ for
+graphs of small ordinary chromatic number
+$\chi(G)\le(\Delta/\log\Delta)^{1/3}$; that bound concerns the minimum
+equitable palette in the small-$\chi$ regime and does not yield the
+present theorem for all eligible $k$ and unrestricted $\chi$.
+
+For ordinary coloring, Wu and Peng \cite{local} give global error
+$O(\sqrt g\log(2g))$ for $g=\Delta+1-\omega\ge1$ and local error
+$O(\sqrt D\log^{3/2}(2D))$. Peng and Wu \cite{algorithm} give a
+deterministic graph algorithm with ordinary global error
+$O(D^{3/4}\log(2D))$ at all orders. In these arguments one may use
+fresh colors on a sparse set of uncolored vertices and stop. In an
+equitable coloring each fresh color must itself acquire about $n/k$
+vertices. The issue is whether the vertices already committed to that
+color can be extended to a large independent set. The new mechanisms
+doing the main work below are path dispersion from a designated subset
+of starts with $O(1/s)$ endpoint mass, independent-set enlargement with
+symmetric main populations and a protected two-choice reservoir, causal
+replay on a recorded copy, and the component conversion in
+Section~\ref{sec:components}.
+
+For triangle-free graphs of maximum degree at most $d\ge2$, Wu and
+Peng \cite{johansson} obtain prescribed equitable colorings for
+$k>2\cdot10^7d/\log d$ and $n>2d+3\ceil{n/k}-6$. Their cut
+obstructions are relevant even at the midpoint, but their neighborhood
+restrictions need not hold here. The separation of local coloring from
+final assignment also occurs for weak coloring of uniform hypergraphs
+of rank at least three \cite{hypergraph}. For background on probabilistic
+coloring methods see Molloy and Reed \cite{mr}. We prove all ingredients
+of our bounds below.
+
+\subsection{Why the proof works with uncapped partial colorings}
+
+Call an uncolored vertex a \emph{hole}. Moving a hole by taking the
+color of its unique neighbor of that color and clearing the neighbor
+preserves every class size. When two such paths meet, one can sometimes
+fill two holes and clear just the meeting vertex. This increases the
+population of the meeting color by one. If the color is already full,
+the improvement can be forbidden. There may even be no way to meet
+the quotas. In $K_{4,4}\sqcup K_1$ with three classes of size three,
+each side of the cut needs two names and the two sides need disjoint
+palettes. Section~\ref{sec:trap} gives a connected example in which
+the quotas are feasible but the analogous local search still stops.
+
+We therefore postpone the size constraints on the main palette.
+Sections~\ref{sec:paths} and~\ref{sec:clean} give a local alternative
+for moving specified holes and a simultaneous procedure for dispersing
+them. In Section~\ref{sec:local} we reserve vertices with two safe main
+colors and build a partial coloring whose law is symmetric in the main
+names. We need a small expected number of holes and a much stronger
+estimate on holes in crowded neighborhoods. The ordinary holes become
+the first members of new classes. We enlarge those classes in expectation
+in Section~\ref{sec:exchange}, then fix all the populations at once in
+Section~\ref{sec:fix}. Only then do we move the exceptional holes.
+Section~\ref{sec:repair} controls how much of the partial coloring must
+change and corrects every quota. Sections~\ref{sec:small}--\ref{sec:lists}
+give obstruction tests and extensions to other palettes. In
+Section~\ref{sec:components}, Lemma~\ref{lem:convert} imposes the sizes
+by permuting colors on whole components. This gives the smaller error
+in Theorem~\ref{thm:small}.
+
+\subsection{Elementary ranges and numerical bounds}
+
+The empty graph has the empty solution. If $k\ge n$, fill exactly the
+nonzero slots with distinct vertices. For $4D\le k<n$, start with the
+prescribed sizes, allowing conflicts. For a vertex $x$ of a monochromatic
+edge in class $C$, exclude the classes meeting $N(x)$ and the vertices
+adjacent to any member of $C$. This includes all of $C$ and excludes at most
+\[
+ 2\Delta\ceil{n/k}<4Dn/k\le n
+\]
+vertices. Swap $x$ with a vertex outside the excluded set. No conflict
+is created and at least one disappears, giving at most $\binom n2$
+swaps. Proposition~\ref{prop:list} proves the stronger all-orders
+assertion independently. Running times include reading the quota array.
+
+For the main construction assume $n\ge\Ne$ and use
+\begin{equation}\label{eq:active}
+ K+E\le k<4D,\quad k<n,\quad r=32s,\quad m=k-r,\quad
+ D/2\le m<4D,\quad s<D/2^{16}.
+\end{equation}
+Indeed $E<4D$ gives the last inequality and $K\ge D/2$ gives the
+lower bound on $m$. In particular $2^{20}D^{2/3}<D/2^{16}$, so
+$D>2^{108}$ and $s^3\ge2^{60}D^2$. Also $D\ge\ell^{12}$, since
+$2^{108}>109^{12}$ and $(1+1/j)^{12}<2$ for $j\ge109$.
+It follows that
+\[
+ \begin{gathered}
+ s^2\ge2^{40}D^{4/3}\ge2^{36}D\ell^3,\qquad
+ 2^{31}D\ell^3/s\le h_0\le2^{32}D\ell^3/s\le s/16,\\
+ h_0\ge960\ell,\qquad \log R=O(D^{1/3}\log^3(2D)).
+ \end{gathered}
+\]
+Here $D\ell^3/s>1$ absorbs the ceiling. In particular $n\ge D^{24}$
+in the main construction. We will also use the path and dispersion
+arguments at smaller orders, where they require only the numerical
+bounds on $D,s,\ell$.
+
+\section{Moving a designated set of holes}\label{sec:paths}
+
+Some vertices may be absent from the partial coloring. At each remaining
+vertex fix a list of main names satisfying
+\begin{equation}\label{eq:slack}
+                   2|L(x)|-d(x)\ge\omega_x+2s .
+\end{equation}
+All degrees, neighborhoods, and clique orders refer to the original graph.
+Let $\phi$ be a proper partial list coloring, and designate a set $P$ of
+its holes as possible starts. All other holes stay blank. The path
+argument below develops the backward words of \cite{local}. We need the
+freedom to choose $P$ and a bound of order $1/s$ on the mass arriving
+at an endpoint.
+
+A step $x\to y$ goes to an originally colored neighbor whose color
+belongs to $L(x)$ and occurs exactly once on $N(x)$ in $\phi$. A path
+$x_0,\ldots,x_j$ starts in $P$, takes such steps, and uses distinct
+colors $\phi(x_1),\ldots,\phi(x_j)$. Its \emph{shift} gives $x_i$ the
+old color of $x_{i+1}$ for $i<j$ and clears $x_j$. The vertices are
+distinct. No unchanged neighbor can conflict with a new assignment,
+by uniqueness, and no two assignments coincide. A length-zero shift
+leaves its start blank.
+
+Use the parameters
+\[
+ R_x=\min\{2D,2|L(x)|-d(x)-s\},\qquad
+ T=\ceil{2D\ell/s},\qquad
+ \theta=\frac{4096}{s},\quad M=\frac1{4096},\quad \lambda=D^{1/12}.
+\]
+By \eqref{eq:active} and \eqref{eq:slack}, $R_x\ge\omega_x+s$,
+$T\le3D\ell/s\le s$, and $1/D\le\theta<1$. In particular,
+\[
+ \frac{\lambda T\ell}{s}
+ \le\frac{3D^{13/12}\ell^2}{s^2}
+ \le\frac{3\ell^2}{2^{40}D^{1/4}}\le\frac{3}{2^{40}\ell}.
+\]
+We search for either of two \emph{gains}.
+\begin{enumerate}[label=(\roman*)]
+\item Shift a path of length at most $T$ and legally fill its endpoint.
+This includes a direct fill.
+\item Shift two paths of lengths at most $2T$ from distinct starts,
+truncating at their first meeting. They must be disjoint except at the
+common endpoint. Both starts are filled, the endpoint is cleared once,
+and the resulting partial list coloring must be proper.
+\end{enumerate}
+Both paths in (ii) are tested in the original coloring.
+
+\begin{lemma}[Local alternative]\label{lem:path}
+Under the numerical bounds of \eqref{eq:active} and the list condition
+\eqref{eq:slack}, either there is a gain or each $h\in P$ admits a
+probability law on paths of positive length at most $T$ from $h$ with
+\begin{equation}\label{eq:laws}
+\begin{aligned}
+ \sum_{h\in P}\Pr_h(\text{visit }x)&\le2,&
+ \sum_{h\in P}\Pr_h(\text{write }c\text{ at }x)&\le 2/R_x,\\
+ \sum_{h\in P}\Pr_h(\text{end at }x)&\le 2\theta,&
+ \Pr_h(\text{use }c)&\le4\ell/s .
+\end{aligned}
+\end{equation}
+Here a path uses its positive-position colors and visits both ends.
+Every path in the laws satisfies $\sum_{i<j}1/R_{x_i}\le2\ell/s$.
+In this second case $|P|\le2\theta n$. The alternative and the laws
+can be computed in time polynomial in the input length and $D^{O(D)}$.
+\end{lemma}
+
+\begin{proof}
+Assume there is no gain. After a shift of length $j<T$ the endpoint
+$x$ sees every list color, since otherwise we could fill it. If $a$
+of those colors occur once, then $d(x)\ge a+2(|L(x)|-a)$, so
+$a\ge2|L(x)|-d(x)$. Discard all $j$ used colors. This leaves at least
+$R_x$ singleton choices, since $j<T\le s$. Their owners are unchanged
+by the shift. Thus the steps are valid in the original coloring and
+lead to new vertices.
+
+At each prefix fix $R_x$ choices and select one uniformly. Stop at the
+first length $j$ for which the clock
+\[
+       \tau=\sum_{i<j}1/R_{x_i}
+\]
+reaches $\ell/s$. Each increment is between $1/(2D)$ and $1/s$,
+so $j\le T$ and $\tau\le2\ell/s$. A prefix has mass
+$a=\prod_{i<j}R_{x_i}^{-1}$. We count all positive prefixes of these
+fixed choice trees as arrivals, including arrivals that have yet to
+reach the stopping time.
+
+\paragraph{Reading an arrival backward.}
+At a fixed colored endpoint $x_j$, record the word
+\[
+       \phi(x_{j-1})\,\phi(x_{j-2})\cdots\phi(x_1)\,[x_0].
+\]
+The last symbol is the identity of a hole, from an alphabet disjoint
+from the colors. The endpoint color is understood. Reading from the
+hole toward the endpoint recovers every step by uniqueness, so a word
+determines its path. In particular a word of length one is just a
+start symbol.
+
+We shall open colored vertices one at a time. At each open $x$ save
+a distribution on arrivals, with $q_x(z)$ the probability that its
+word contains symbol $z$. We maintain
+\begin{equation}\label{eq:marg}
+ \sum_z q_x(z)\le T,\qquad \max_z q_x(z)\le M,\qquad
+                              \sum_z q_x(z)^2<1/32 .
+\end{equation}
+Call an arrival \emph{admissible} if each interior $x_i$ is open and
+\[
+                    \sum_{p=i+1}^{j} q_{x_i}(\phi(x_p))\le1/8
+                    \qquad(0<i<j).
+\]
+The endpoint need not be open. Initially no colored vertex is open.
+
+\paragraph{The branching bound.}
+Build a rooted tree of the words of admissible arrivals at one endpoint,
+identifying common initial segments of the backward words. At a node
+choose, for each distinct next symbol, one witnessing arrival and its
+vertex realizing that symbol. We claim these representatives form a
+clique, for every such choice.
+
+Suppose two representatives are nonadjacent. Their distinct fixed
+symbols both precede, in forward order, the same nonempty sequence of
+colors ending with the endpoint color. Denote its set of colors by
+$S$. Neither fixed symbol belongs to $S$. For each colored
+representative draw a new prefix independently from its saved law,
+ending at that representative. At a hole use the empty path with zero
+word marginals and keep its fixed hole symbol. By admissibility the
+probability that either drawn word hits $S$ is at most $2/8$. The
+probability that either hits the other fixed symbol is at most $2M$.
+The chance of a common word symbol is bounded by the inner product
+of the marginal vectors, less than $1/32$ by \eqref{eq:marg} and
+$2ab\le a^2+b^2$. The sum of the three bounds is less than one.
+We can therefore choose prefixes disjoint in symbols, including their
+fixed symbols, and avoiding $S$. They start at different holes, are
+vertex-disjoint, and avoid the positive positions of both tails.
+
+Append the witnessing tails up to their first common vertex, which
+exists since they have the same endpoint. A meeting can occur only at
+equal positions in the common sequence, whose colors are distinct.
+Each resulting path has length at most $2T$. The first repeated
+assignment goes to the nonadjacent representatives. At each later
+repeated assignment the recipients were distinct vertices of the same
+old color and hence were nonadjacent. Every assignment is protected
+against unchanged neighbors by the original singleton test. Clearing
+the meeting vertex once now gives a gain of type (ii), a contradiction.
+This proves the claim. In particular, if the node has $b$ children,
+\emph{every} realizing vertex $x$ on a child edge satisfies $R_x\ge b+s$,
+since it can be included in a choice of representatives.
+
+\paragraph{Four word counts.}
+Write $W$ for the backward word, and $n_U(W)$ for its number of
+symbols in $U$. At any fixed endpoint we have, over all admissible
+arrivals of all lengths,
+\begin{equation}\label{eq:words}
+ \sum a\le1,\qquad
+ \sum_{W\ni z} a\le\frac1s,\qquad
+ \sum ae^{s\tau}\le1,\qquad
+ \sum a\lambda^{n_U(W)}\le1\quad (|U|\le s/\lambda).
+\end{equation}
+Indeed the backward factors are $1/R_x$ at the realizing vertices,
+including the start. A start terminates a branch. Even when the owner
+of a color varies below an edge, its factor is at most $1/(b+s)$
+throughout that edge. Induction from the leaves gives the first bound
+by $b/(b+s)\le1$. For a specified $z$ there is at most one child edge
+labeled $z$. If present, use the first bound below that edge, obtaining
+$(1+(b-1)/s)/(b+s)\le1/s$. If absent, use $b/(s(b+s))$.
+For the exponential clock use
+\[
+        \frac{e^{s/R_x}}{R_x}\le\frac1{R_x-s}\le\frac1b ,
+\]
+where $e^{-u}\ge1-u$. For the last count the sum of the child bounds
+is at most $(b+(\lambda-1)|U|)/(b+s)\le1$. This proves all four
+inductions without a separate factor for the possible lengths.
+
+\paragraph{Opening a vertex.}
+Whenever an unopened colored vertex has admissible mass $A\ge\theta$,
+save its current arrivals with probabilities $a/A$. The word length
+and \eqref{eq:words} give the first two inequalities of
+\eqref{eq:marg}, since $1/(s\theta)=M$. Take $U$ to consist of the
+$\floor{s/\lambda}$ largest marginals, or all marginals if fewer.
+By the tangent inequality for the exponential,
+\[
+ \lambda^{\E n_U}\le\E\lambda^{n_U}\le1/A,\qquad
+ \sum_{z\in U}q_x(z)\le\frac{\log(1/A)}{\log\lambda}\le12,
+\]
+using $A\ge1/D$. The remaining marginals are at most $24\lambda/s$
+because $\floor{s/\lambda}\ge s/(2\lambda)$. Consequently
+\[
+              \sum_z q_x(z)^2\le12M+24\lambda T/s<1/32.
+\]
+Freeze this law. Opening vertices can only add admissible arrivals,
+and after at most $n$ openings every closed vertex has mass below
+$\theta$. The growing weight $\lambda$ keeps the bound on the sum
+of the largest marginals constant as $D$ grows.
+
+\paragraph{Stopping and conditioning.}
+For each start sample its choices until the clock rings or the first
+closed vertex is reached, whichever comes first. Reject the path if
+any interior test fails. To bound this probability, condition on a
+prefix at an open interior vertex $v$. At a future step let $Y$ be
+$q_v$ of the next color and $\delta$ the clock increment. Set both
+to zero after stopping. Conditional on the past, $0\le Y\le M$ and
+$\E(Y\mid\text{past})\le T\delta$ by distinctness of the choices.
+The chord bound $\lambda^u\le1+(\lambda-1)u$ for $0\le u\le1$
+and $1+z\le e^z$ give
+\[
+ \E\left(\left.\exp\left(\frac{(\log\lambda)Y-\lambda T\delta}{M}\right)
+                         \right|\text{past}\right)\le1.
+\]
+Multiply the factors by successive conditioning. The total remaining
+time is at most $2\ell/s$, so on a failed test the product exceeds
+$\exp(((\log\lambda)/8-2\lambda T\ell/s)/M)$. The failure probability
+is at most
+\[
+ \exp\left(\frac{2\lambda T\ell/s-(\log D)/96}{M}\right)
+ \le D^{-32},
+\]
+since $2\lambda T\ell/s\le(\log D)/384$. A union bound over at most
+$T\le D$ positions gives acceptance probability greater than $1/2$
+at each start.
+
+Before normalization, accepted visits to a colored $x$ have admissible
+prefixes of total mass at most one by \eqref{eq:words}. At a start
+there is only the trivial visit. A write of a fixed color costs a
+specified next choice, of probability at most $1/R_x$. Closed
+endpoints have mass below $\theta$ and open endpoints have mass at most
+$e^{-\ell}\le1/D\le\theta$ by the clock bound in \eqref{eq:words}.
+From one start, the probability of using a specified color is at most
+the expected sum of the increments, at most $2\ell/s$. Conditioning on
+acceptance proves \eqref{eq:laws}. Summing the endpoint bounds gives
+$|P|\le2\theta n$.
+
+Each start has at most $(2D)^{T+1}$ prefixes. Enumerating also paths
+of length $2T$ and pairs of them costs a polynomial in the input length
+and $D^{O(D)}$. All original masses have common denominator
+$((2D)!)^T$. The saved laws normalize sums of these masses. Earlier
+laws enter only in tests and are never multiplied recursively into
+later masses. Thus all comparisons and normalizations use rational
+arithmetic of the stated complexity. Neither the exponential estimates
+nor the real weight $\lambda$ enters the computation.
+\end{proof}
+
+\section{Dispersing holes while other holes stay fixed}\label{sec:clean}
+
+We now use many shifts in one round. Although the paths are short, a
+start may have many possible paths. To bound how many random choices
+affect a neighborhood, we first round each path law to a short menu.
+The following finite form of the witness-tree argument in
+\cite{algorithm} will select compatible outcomes.
+
+\begin{principle}
+Consider $u$ tests of independent finite variables. The scope of a test
+is the set of variables it reads. Fix an integer $a\ge1$ such that each
+test's scope intersects at most $a$ test scopes, counting the test
+itself (even if a scope were empty), and suppose each failure
+probability is at most $q$ with $q(4a)^4<1$. There is a simultaneous
+success. For rational data it can be found deterministically in
+polynomial time if listing the assignments of a single scope and doing
+the corresponding rational computations take polynomial time.
+\end{principle}
+
+\begin{proof}
+Drop constant tests, which necessarily succeed (since $q<1$). If no
+nonconstant tests remain, return immediately with any assignment.
+Otherwise put $A=4a$, and choose the least positive $j$ with
+$A^j\ge2u$. Give each variable its own independent table of samples,
+starting at index zero. Whenever a test fails, choose a failing label
+by a fixed rule and advance the indices of its variables by one. Imagine
+unlimited tables for the moment. We will need only indices $0,\ldots,2j$.
+
+The history of an occurrence in this log consists of itself and all
+earlier occurrences linked to it by a time-increasing chain of
+intersecting scopes. At the first occurrence with history larger than
+$j$, the strict predecessors are the union of the histories of earlier
+occurrences meeting the present label. Add these histories until their
+union first has size at least $j$. Its size $i$ is in $[j,2j-1]$,
+since each contributing history has size at most $j$. This union is
+closed under taking earlier intersecting occurrences.
+
+Make the present label an extra, untested root. Insert the selected
+occurrences in reverse chronological order, each as a child of a
+deepest already inserted node with intersecting scope, ordering siblings
+by insertion. Such a node exists along a chain to the root. Two nodes
+sharing a variable lie at distinct depths, with the earlier occurrence
+deeper. For each variable read by a tested node, its table index is
+exactly the number of deeper tested nodes using it. Closure accounts
+for every earlier use, and later uses are shallower.
+
+Enumerate all ordered trees with the stated size range, with intersecting
+parent and child scopes and disjoint scopes at equal depth. Use the
+depth rule to assign cells. Different tested nodes use disjoint cells,
+so the probability that all their tests fail is at most $q^i$. There
+are at most $4^i$ ordered shapes, by the up and down steps of a
+traversal, $u$ root labels, and at most $a$ choices per child. Thus the
+expected number of such trees with all tested nodes failing is at most
+\[
+ u\sum_{i=j}^{2j-1}(Aq)^i
+ <\frac{uA^{-3j}}{1-A^{-3}}\le\frac{A^{-2j}}{2(1-A^{-3})}<1.
+\]
+There exists a table with no such tree. It precludes a first history
+larger than $j$. Each variable and each nonconstant label is used at
+most $j$ times, since its uses form an intersecting chain. This also
+justifies restricting the tables to the displayed indices. The procedure
+terminates after at most $uj$ advances of failing labels.
+
+To construct the table, fix cells one at a time to minimize the conditional
+expected count of trees. The expectation cannot increase by averaging.
+It factors for each tree over its tested nodes even after some cells are
+fixed, and a node requires only its own scope to be enumerated. The
+bound $u\sum_{i=0}^{2j-1}A^i$ suffices even for the traversal prefixes
+when generating trees by shapes and parent-dependent labels. It is
+polynomial in $u,a$ since $A^{j-1}<2u$. Once the table is fixed, an
+integer count below one is zero, as required.
+\end{proof}
+
+\begin{lemma}[Dispersing designated holes]\label{lem:clean}
+Assume the numerical bounds of \eqref{eq:active} and
+\eqref{eq:slack}. Starting with $b$ designated holes and freezing
+all other holes, one can leave at most $b$ designated holes with fewer
+than $s$ in each open neighborhood. The centers of these neighborhoods
+include the absent vertices. There are at most $b$ gains. For
+$n\ge\Na$ the procedure is deterministic polynomial time.
+\end{lemma}
+
+\begin{proof}
+If the neighborhood condition holds, stop. Whenever a gain is possible
+take it and restart, designating the new hole at the meeting vertex in
+case (ii). Each gain reduces the number of designated holes by one.
+Otherwise use Lemma~\ref{lem:path} with the current designated set $P$.
+We describe one round in this case.
+
+\paragraph{Rounding the menus.}
+For each start we can use a uniform menu of $b_0=D^6$ entries, with
+repetitions allowed, satisfying
+\begin{equation}\label{eq:menus}
+\begin{aligned}
+ \sum_h\Pr_h(\text{visit }x)&\le8,&
+ \sum_h\Pr_h(\text{write }c\text{ at }x)&\le8/R_x,\\
+ \sum_h\Pr_h(\text{end at }x)&\le s/(128D),&
+ \Pr_h(\text{use }c)&\le16\ell/s .
+\end{aligned}
+\end{equation}
+Multiply the original probabilities by $b_0$. Confine each resulting
+coordinate to the interval between its floor and ceiling and preserve
+the sum at every start. Keep each statistic in \eqref{eq:menus} equal
+to its original scaled value until its row contains at most $10D$
+fractional coordinates, then drop the row. A path of length $j$ occurs
+in $j+1$ visit rows, $j$ write rows, one endpoint row, and $j$ use
+rows, at most $3T+2\le5D$ in total. With $f>0$ fractional coordinates
+there are fewer than $f/2$ undropped statistic rows and at most $f/2$
+active start rows, since a start sum is integral. On the fractional
+coordinates move along a nonzero null vector of the remaining rows
+until the first boundary. Fix every coordinate that becomes integral
+and repeat.
+
+A dropped row changes by at most $10D$ in count units. After division
+by $D^6$ the error is at most $10/D^5$, smaller than $1/(2D)$ and
+$\ell/s$. Also $2\theta\le s/(1024D)$ and
+$2\theta+10/D^5\le s/(128D)$ by the lower bound on $s^2$.
+This proves \eqref{eq:menus}. Rational elimination has polynomial cost
+in the enumerated data. Indeed one can use an integer null vector given
+by minors of a full-rank subsystem and one extra column. Each entry
+has absolute value at most $f!$ by the determinant expansion for a
+zero-one matrix. Each step thus multiplies a common denominator by
+at most $f!$, and there are at most as many steps as original
+coordinates.
+
+\paragraph{Proposals and conflicts.}
+Independently activate each start with probability
+$p=s/(2^{20}D\ell)$ and, if active, propose a uniform menu entry.
+A proposal loses to another if their paths intersect, or if it writes
+a color at $x$ and the other writes the same color at a neighbor $y$
+with $R_y\ge R_x$. Discard every loser. Every incompatible pair loses
+at least one member, and the remaining disjoint shifts are jointly
+proper. Indeed unchanged neighbors are protected by the individual
+singleton tests, and conflicting new assignments would entail a loss.
+
+For a fixed proposal the sum, over other starts, of the probabilities
+of active proposals to which it loses is at most
+\[
+ 8p(T+1)+8pD\,\frac{2\ell}{s}
+           \le48pD\ell/s\le1/4096.
+\]
+The first term charges intersections by visits. Each write at $x$
+costs at most $8pD/R_x$ by the ordering of the $R$'s, so the clock
+bounds the second term. In the other direction, for a fixed proposal
+and one other start conditional on its activation, the probability
+that this other start loses to the given proposal is at most
+\[
+       \delta=16T\ell/s\le 2^{-30}/\ell.
+\]
+In fact a conflict requires a common path color. Even an intersection
+is at an originally colored vertex because starts are distinct. Apply
+the last bound of \eqref{eq:menus} to the at most $T$ colors.
+The numerical estimate follows from $16T\ell/s\le48D\ell^2/s^2$.
+
+\paragraph{A loss estimate.}
+We use two elementary tails. For a sum $Y$ of independent variables in
+$[0,F]$ with total mean $\mu$ and $F>0$,
+\[
+ \Pr(Y\ge a)\le \exp((\mu-a\log2)/F),\qquad
+ \Pr(Y\le\mu/2)\le\exp(-\mu/(8F)).
+\]
+The chord of $e^{tu}$ for $0\le u\le1$ gives
+$\E e^{tY/F}\le\exp((e^t-1)\mu/F)$. Use $t=\log2$ and $t=-\log2$
+respectively, bounding a nonnegative variable's tail by its mean
+divided by the threshold. The bounds $2/3\le\log2<3/4$ follow by
+integrating the tangent at $3/2$ and the chord of $1/x$ on $[1,2]$.
+
+Fix $X=P\cap N(v)$ with $u=|X|\ge s/2$. If $Z$ counts the active
+losers in $X$, then
+\begin{equation}\label{eq:loss}
+        \Pr(Z\ge pu/4)\le8\big(e^{-1/(1024\delta)}+e^{-pu/128}\big).
+\end{equation}
+To separate potential losers from their witnesses, partition all starts
+independently and fairly into $A,C$. Let $Z'$ count only those in
+$X\cap A$ losing to an active proposal in $C$. Given the proposals,
+choose one witness for each loser. Each chosen ordered pair is separated
+in the desired direction with probability $1/4$. Thus
+$\E(Z'\mid\text{proposals})\ge Z/4$ and $0\le Z'\le Z$. For $Z>0$
+these inequalities give conditional probability at least $1/8$ that
+$Z'\ge Z/8$.
+
+Fix the partition and expose $C$. For $j\in C$ let $Y_j$ be the sum
+over $h\in X\cap A$ of the probabilities that $h$ activates and loses
+to the exposed proposal of $j$, taking $Y_j=0$ for inactive $j$.
+These are independent functions of the proposals in $C$, bounded by
+$pu\delta$, and $\sum_j\E Y_j\le pu/4096$ by summing first from each
+potential loser. The upper tail gives
+\[
+ \Pr\left(\sum_jY_j>pu/256\right)
+ \le\exp\left(\frac{1/4096-(\log2)/256}{\delta}\right)
+ \le e^{-1/(1024\delta)}.
+\]
+Otherwise the remaining indicators in $Z'$ are conditionally independent
+with total mean at most $pu/256$ by the union bound. Their chance of
+reaching $pu/32$ is at most
+$\exp(pu(1/256-(\log2)/32))\le e^{-pu/128}$. Averaging over the
+partition and using the factor $1/8$ proves \eqref{eq:loss}.
+
+\paragraph{The neighborhood tests.}
+At every vertex require at most $ps/16$ active endpoints in its
+neighborhood, counting proposals before discarding losers. For
+$u\ge s/2$ require also at least $pu/2$ activations and at most $pu/4$
+active losers in $X$. The endpoint mean is at most $ps/128$ by
+\eqref{eq:menus}. The endpoint and activation failure probabilities
+are at most $e^{-ps/32}$ and $e^{-pu/8}$, respectively. Since
+\[
+       ps=\frac{s^2}{2^{20}D\ell}\ge2^{16}\ell^2,\quad
+       pu\ge ps/2\ \text{ when }u\ge s/2,\quad
+       1/(1024\delta)\ge2^{20}\ell,
+\]
+the total failure probability per vertex, including \eqref{eq:loss},
+is at most $18e^{-256\ell}$.
+
+A vertex belongs to at most $8b_0$ menu entries by the visit bound.
+Endpoint tests at a center read at most $8Db_0$ starts. For the loss
+test there are at most $Db_0$ candidate paths starting in its
+neighborhood, each within one edge of at most $8Db_0(T+1)$ entries.
+The whole test therefore reads at most
+\[
+          8Db_0+D+8D^2 b_0^2(T+1)\le D^{18}
+\]
+starts. Conversely a start enters endpoint tests at at most $Db_0$
+centers and activation tests at at most $D$ centers. Each of its $b_0$
+paths can meet or approach at most $8Db_0(T+1)$ entries, each with a
+start adjacent to at most $D$ centers. Thus the reverse count is at
+most $Db_0+D+8D^2b_0^2(T+1)\le D^{18}$. Apply the selection principle
+with $a=D^{36}$, since
+$18e^{-256\ell}(4D^{36})^4<1$ by $D\le2^\ell$.
+One scope has at most $(1+D^6)^{D^{18}}$ assignments, below $\Na$.
+Its probabilities come from the rational activation and uniform menu
+choices. Products and sums over polynomially many nodes and trees
+have polynomial bit length, even if denominators are multiplied in
+adding fractions. For existence the expectation bound alone suffices.
+
+After the retained shifts, a count $u\ge s/2$ is at most
+\[
+              u-pu/4+ps/16\le u-ps/16.
+\]
+If $u<s/2$ its new value is at most $u+ps/16<s$. Thus once below
+$s$ a count stays below $s$ in a stretch without gains, and each
+integer count at least $s$ drops by at least one. At most $D$ rounds
+suffice in such a stretch. Check for gains again before each needed
+round. There are at most $b$ restarts, with the same estimates each
+time. This proves the lemma.
+\end{proof}
+
+\section{A partial coloring of bounded dependence radius}\label{sec:local}
+
+We return to \eqref{eq:active} with $n\ge\Ne$. Partition the labeled
+palette, in any fixed order, into a set $\mathcal M$ of $m$ main names
+and a set $\mathcal A$ of $r$ new names. A quantity has \emph{radius}
+$z$ at $v$ if it depends on the independent vertex data only inside
+$\ball z v=\{x:\operatorname{dist}_G(x,v)\le z\}$. The graph, vertex
+indices, and schedules are fixed. In particular we choose stopping
+times by unconditional expectations computed before fixing any data.
+The realized total of a population will never be used to stop a local
+calculation.
+
+\subsection{Reserving two choices}
+
+Independently at each vertex sample a mark with probability
+$\beta=s/(100D)$ and a uniform ordered pair of distinct main names.
+Keep a marked vertex in $F$ if no marked neighbor shares either name
+and every neighbor has at most $s$ marked neighbors. Every vertex
+then has at most $s$ neighbors in $F$, since a violation would prevent
+any marked neighbor from being kept. At adjacent vertices of $F$ the
+pairs are disjoint. At each vertex outside $F$ forbid both names of
+each neighbor in $F$. The resulting main lists on $G-F$ satisfy
+\[
+       |L(x)|\ge m-2s\ge K+s,\qquad
+       2|L(x)|-d(x)\ge 1+\omega_x+2s,
+\]
+so \eqref{eq:slack} holds. Keep $F$ outside all subsequent exchanges.
+
+Condition on a mark and a given pair at $x$. The probability of a
+collision is at most $4D\beta/m<1/4$. For any neighbor of $x$, the
+other marks in its neighborhood have mean at most $s/100$ and must
+number at least $s$ to reject $x$ by the count test. The upper tail
+of Section~\ref{sec:clean} and a union bound give probability at most
+$De^{-s/2}<1/4$. Write $F_{ij}$ for the vertices kept with pair $(i,j)$.
+For $i,j\in\mathcal M$ with $i\ne j$ we have
+\begin{equation}\label{eq:pairs}
+ \E|F|\le\beta n,\qquad
+ \E|F_{ij}|\ge\frac{\beta n}{2m(m-1)}\ge\frac{sn}{3200D^3}.
+\end{equation}
+An ordered pair will later permit a transfer from its first name to its
+second, independently of every other pair.
+
+\subsection{A local stopping rule}
+
+Start with all vertices of $G-F$ blank. Let $H$ be the current set of
+holes there and put $h_v=|N_G(v)\cap H|$ at every original vertex.
+Use the integer potential
+\[
+ w(j)=2^{\min(j,h_0)},\qquad f(h)=\sum_{j=0}^{h-1}w(j),\qquad
+ \Phi=D^4 2^{2h_0}|H|+\sum_v f(h_v).
+\]
+The first term rewards a reduction in the number of holes. With that
+number fixed, the increments of $f$ charge incidences in crowded
+neighborhoods more heavily, up to the cutoff $h_0$.
+
+Test all gains from Section~\ref{sec:paths} and all individual shifts
+of length at most $T$. A gain strictly decreases $\Phi$. Indeed at
+most three vertices change hole status, so at most $3D$ counts change,
+and $0\le f(h_v)\le D2^{h_0}$. Carry out only strict decreases.
+Center a move at a starting hole, allowing either start for a double
+shift. From that center the paths extend to distance at most $4T$.
+The singleton and propriety tests and the change of potential can be
+read within radius $b=4T+6$, since the changed counts require at most
+two more edges. Lists are part of the input state to a move.
+
+Greedily color the graph on the centers that joins vertices at distance
+at most $2b$ in $G$. This gives at most $D^{2b}+1$ levels, since
+$|\ball z v|\le D^z$ by iterating closed neighborhoods. A sweep processes
+the levels in order. At all centers in one level simultaneously take a
+strict improvement if available. Read balls are disjoint, so affected
+count indices are disjoint and the drops add. For ties, order paths by
+vertex indices and choose any free endpoint color by a uniform order
+of main names sampled independently once at the center. Use fixed
+indices also to order the types of moves and pairs of paths. Carrying
+along the random orders and pairs under any permutation of $\mathcal M$
+permutes the output in the same way. No realized name enters the level
+schedule.
+
+Consider $J=2^{12h_0}$ sweeps. Choose the input to a sweep of least
+expected drop among these $J$, breaking ties by the earliest index.
+At that input call a hole \emph{bad} if it admits a strict improvement
+centered there. Let $B$ be the bad set. In the selected sweep each bad
+hole either executes a move or is within distance $2b$ of a center
+that has already executed one by its turn. Otherwise its read ball
+would be unchanged. Each move costs at least one unit of potential.
+Since the initial potential is at most $2D^4 2^{2h_0}n$, telescoping
+the expected drops gives
+\begin{equation}\label{eq:bad}
+         \E|B|\le D^{2b}\,\frac{2D^4 2^{2h_0}n}{J}
+                     \le 2^{-8h_0}n.
+\end{equation}
+Indeed $2b\ell\le(24D\ell/s+12)\ell\le h_0/16$ and
+$1+4\ell+2b\ell\le2h_0$. Expected drops are sums of expectations
+of individual terms, so this choice of input is independent of the
+sample used to produce the coloring.
+
+\subsection{Ordinary and exceptional holes}
+
+At this input apply Lemma~\ref{lem:path} to $P=H\setminus B$.
+A gain from these starts would be a strict improvement, so
+\begin{equation}\label{eq:holes}
+                         |H|\le2\theta n+|B|.
+\end{equation}
+For any positive shift from a good hole $x$ to $y$ of length at most
+$T$, nondecrease of the potential implies
+\[
+              \frac12\sum_{v\in N(x)}w(h_v)
+                       \le\sum_{v\in N(y)}w(h_v).
+\]
+In fact a removed incidence saves $w(h_v-1)\ge w(h_v)/2$, and an
+added one costs $w(h_v)$. At a common neighbor the actual change is
+zero, at most the difference of these charges. Average over the paths
+in \eqref{eq:laws} and sum over $x\in P$. With
+$h_v^+=|N(v)\cap P|$ the left side becomes
+$\frac12\sum_v h_v^+ w(h_v)$, while the right side is at most
+$2\theta\sum_v d(v)w(h_v)$. The bad incidences therefore give
+\begin{equation}\label{eq:weighted}
+ \sum_v h_v w(h_v)\le4\theta D\sum_v w(h_v)+D2^{h_0}|B|.
+\end{equation}
+Since $4\theta D\le h_0/16$, separating terms at $h_0/2$ gives
+\[
+ \frac{7h_0}{16}\sum_{h_v\ge h_0/2}w(h_v)
+ \le \frac{h_0}{16}n2^{h_0/2}+D2^{h_0}|B|.
+\]
+In particular the sum on the left without its prefactor is at most
+$n2^{h_0/2}+D2^{h_0}|B|$.
+
+Designate a hole as \emph{exceptional} if it lies in any $N(v)$ with
+$h_v\ge h_0$. Call their set $H_*$ and call all other holes
+\emph{ordinary}. Badness tests the existence of a move, whereas
+exceptionality tests the local concentration of holes. Each center
+with $h_v\ge h_0$ contributes weight $2^{h_0}$ and covers at most $D$
+holes. Thus \eqref{eq:bad} gives
+\begin{equation}\label{eq:rare}
+ \E|H_*|\le D\big(2^{-h_0/2}+D2^{h_0}2^{-8h_0}\big)n
+                       \le2^{-h_0/3}n,
+\end{equation}
+where we have relaxed the second term after division by $2^{h_0}$.
+The last inequality uses $h_0\ge960\ell$. Every neighborhood contains
+fewer than $h_0$ ordinary holes.
+
+Record the entire main partial coloring. Color the ordinary holes
+greedily with $\mathcal A$ in the levels of a predetermined proper
+greedy coloring of $G$ with at most $D$ levels. Use the first permitted
+name in a fresh independent uniform order of $\mathcal A$ at each
+vertex. At most $h_0-1<r$ colors can be blocked. For $i\in\mathcal A$
+let $H_i$ be the resulting independent set of color $i$. We call its
+members the \emph{roots} of this class. By symmetry of the new names,
+\eqref{eq:bad}, and \eqref{eq:holes},
+\begin{equation}\label{eq:roots}
+            \E|H_i|=\frac{\E|H\setminus H_*|}{r}
+                       \le\frac{3\theta n}{r}.
+\end{equation}
+These steps also preserve equivariance under permutations of the main
+names. We retain the recorded colors on a separate copy throughout the
+enlargement below.
+
+\section{Enlarging the new classes in expectation}\label{sec:exchange}
+
+A maximal independent set in a pool of vertices gives only a degree
+bound. To recover the local midpoint we allow an exchange of one vertex
+for two. The count also measures how many places permit an improvement,
+which will let us fix the number of local steps in advance.
+
+\begin{claim}[Exchange inequality]
+Let $I$ be an independent set in the subgraph induced by $U$.
+Mark each vertex of $U\setminus I$ with no neighbor in $I$, and mark
+each $x\in I$ for which two nonadjacent vertices of $U\setminus I$
+have $x$ as their unique neighbor in $I$. If there are $a$ marked
+centers, then
+\begin{equation}\label{eq:exchange}
+                    2|U|\le2K|I|+(D+2)a .
+\end{equation}
+Each marked center permits increasing $|I|$ by one by insertion or
+by replacing one member with two.
+\end{claim}
+
+\begin{proof}
+Let $z$ and $l$ count the outside vertices in $U$ with zero and one
+neighbors in $I$, respectively. Counting edges out of $I$ gives
+\[
+           2(|U|-|I|)-2z-l\le\sum_{x\in I}d(x).
+\]
+At an unmarked $x\in I$ the vertices attached only to $x$ form a
+clique together with $x$, so there are at most $\omega_x-1$ of them.
+At a marked member an extra $D$ suffices. Hence
+$l\le\sum_{x\in I}(\omega_x-1)+Da$ and $z\le a$. Substitution gives
+$2|U|\le\sum_{x\in I}(d(x)+1+\omega_x)+(D+2)a$, proving
+\eqref{eq:exchange}. Both the degree and the clique bound have been
+charged at the same vertex. The two moves preserve independence by
+the defining conditions of a mark.
+\end{proof}
+
+Process the $r$ new names in a fixed order. For $i\in\mathcal A$ let
+$U_i$ consist of vertices colored on the recorded main copy, excluding
+all earlier sets $I_{i'}$ and $N(H_i)=\bigcup_{x\in H_i}N(x)$. Starting
+with $I_i=\varnothing$, grow an independent set in this fixed pool.
+The classes $C_i=H_i\cup I_i$ are then disjoint and independent.
+With $\eps=D^{-20}$ we will arrange that
+\begin{equation}\label{eq:mean}
+                  n_i\le\E|C_i|\le n_i+\eps n .
+\end{equation}
+Every expected value here averages over the original vertex data.
+
+Suppose \eqref{eq:mean} holds for earlier classes. The costs of $F$,
+all the original holes, earlier enlargements, and the neighborhood of
+the roots give
+\begin{equation}\label{eq:pool}
+\begin{aligned}
+ \E|U_i|&\ge n-\beta n-3\theta n-r(n/k+1+\eps n)-3D\theta n/r\\
+        &\ge n-100sn/D .
+\end{aligned}
+\end{equation}
+Indeed $r/k\le64s/D$, $3\theta\le s/D$, and
+$r(1/n+\eps)\le s/D$ by $n\ge D^{24}$. The remaining term satisfies
+\[
+               3D\theta/r=384D/s^2\le s/D
+\]
+by $s^3\ge2^{60}D^2$. This is where protecting the roots requires
+the larger error in Theorem~\ref{thm:main}.
+
+Initially $\E|C_i|<n_i$ by \eqref{eq:roots}, since
+$3\theta/r<1/(8D)$ and $n_i\ge n/(4D)-1$. At any fixed stage with
+$\E|C_i|<n_i$, use $K\le D$ and $n_i\le n/k+1$ to get
+\begin{equation}\label{eq:margin}
+ \E|U_i|-K\E|I_i|\ge (k-K)n/k-100sn/D-D\ge sn/D.
+\end{equation}
+For the last step $(k-K)/k\ge2^{16}s/D$ and $D\le sn/D$.
+
+Use greedy levels separating centers at distance at most six, in a
+fixed order, with at most $D^6+1$ levels. Within each level partition
+the vertices in advance into consecutive batches of size
+$\floor{\eps n}$ except possibly the last batch, so a level of size $v$
+yields $\ceil{v/\floor{\eps n}}$ batches.
+Checking a mark reads radius two in the fixed pool and changing
+membership affects radius one. In a batch carry out one move per
+marked center, using only vertex indices for ties. The moves have
+disjoint read regions and cannot create an edge between new members.
+A sweep processes all batches of all levels. Any center marked at
+its start is within distance six of an executed center, since otherwise
+its mark would persist to its own turn. Thus at least $a/D^6$ moves
+are executed when the initial mark count is $a$.
+
+For a sweep beginning below target in expectation, \eqref{eq:exchange}
+holds in each outcome. Taking expectations and using
+\eqref{eq:margin} shows that the expected increase in a full sweep is
+at least
+\[
+                     \frac{2sn}{D(D+2)D^6}.
+\]
+If the target were never reached in $D^{10}$ sweeps the accumulated
+increase would exceed $n$. Stop just after the first batch at which
+the \emph{expectation} reaches $n_i$. The increase in that batch is at
+most $\eps n$ in every outcome, proving \eqref{eq:mean}. There are at
+most $D^6+1+2D^{20}$ batches per sweep by summing the ceilings of the
+level sizes divided by $\floor{\eps n}\ge\eps n/2$. Earlier stopping
+positions have already been fixed when the one for $i$ is chosen.
+This induction works with random pools and does not condition on any
+realized pool size.
+
+\section{Fixing the populations simultaneously}\label{sec:fix}
+
+For each $j\in\mathcal M$ let $M_j$ count vertices of main color $j$
+outside all $I_i$, together with the vertices of $F$ having first name
+$j$. Only $H_*$ is now unassigned. The root rule, pools, and exchanges
+respect permutations of the main names. In particular the fixed
+schedule never distinguishes two main names by their quotas. The
+$M_j$ therefore have equal means and their sum gives
+\begin{equation}\label{eq:mainmean}
+         \E M_j=\frac{n-\sum_{i\in\mathcal A}\E|C_i|-\E|H_*|}{m}.
+\end{equation}
+The average of the main quotas differs from any one of them by at most
+one. Since $2^{-h_0/3}\le D^{-80}$, \eqref{eq:mean} implies
+\[
+          |\E M_j-n_j|\le1+(r\eps+D^{-80})n/m\le3\eps n,
+\]
+using $r<m$ and $n\ge D^{24}$. No independence between classes is
+needed.
+
+For all $i\in\mathcal A$ and all distinct $j,l\in\mathcal M$ we will
+fix a single outcome satisfying
+\begin{equation}\label{eq:fix}
+\begin{aligned}
+ |H_*|&\le 2^{-h_0/4}n, & |C_i|-n_i&\in[-\eps n,2\eps n],\\
+ |M_j-n_j|&\le4\eps n, & |F_{jl}|&\ge n/D^4,\\
+ |H_i|&\le (3\theta/r+\eps)n, & |F|&\le(\beta+\eps)n .
+\end{aligned}
+\end{equation}
+
+\subsection{Dependence and variance}
+
+Each count is a sum of vertex indicators of radius at most $R$.
+For the main coloring a level adds at most $2b$ to the radius, allowing
+$b$ edges back to the center from an output vertex and $b$ more to
+read the input. Initial marks, pair exclusions, testing for crowded
+neighborhoods, and the greedy assignment of the ordinary holes cost at
+most $10D$ further radius. Indeed membership in $F$ reads two edges,
+forming a list costs one more, exceptionality reads two edges, and
+the greedy assignment has at most $D$ levels. Forming a new pool and
+updating the independent set costs at most six per batch and ten more
+per class. Thus the total radius is bounded by
+\[
+  10D+2bJ(D^{2b}+1)
+       +r\big(10+6D^{10}(D^6+1+2D^{20})\big)<2^{20h_0}.
+\]
+For example the middle term is at most
+$2^{12h_0+2b\ell+4\ell}$ since $b\le4D+6$, and the sum of the
+other terms is at most $D^{40}$. Use $2b\ell\le h_0/16$ and
+$h_0\ge960\ell$. Distances and expected stopping positions are
+constants in this calculation.
+
+For any such sum $X$, indicators at distance greater than $2R$ are
+independent. Expanding the square, there are at most $nD^{2R}$ ordered
+pairs with possibly nonzero covariance, each contributing at most one.
+Hence $\E(X-\E X)^2\le nD^{2R}$. Let $\mathcal X$ be the collection of
+counts in \eqref{eq:fix} except $|H_*|$ and define
+\[
+       Z=\sum_{X\in\mathcal X}\frac{(X-\E X)^2}{(\eps n)^2}
+                       +\frac{|H_*|}{2^{-h_0/4}n}.
+\]
+There are at most $32D^2$ sums, since $m+r=k<4D$. By \eqref{eq:rare},
+\begin{equation}\label{eq:second}
+          \E Z\le \frac{32D^2D^{2R+40}}{n}+2^{-h_0/12}<1
+                         \qquad (n\ge\Ne).
+\end{equation}
+Indeed the first term is at most $32D^{42-2R}<1/2$ and the second
+is less than $1/2$. Some outcome has $Z<1$. Each squared term then
+bounds the corresponding absolute deviation by $\eps n$. In particular
+$s/(3200D^3)-\eps\ge D^{-4}$ in \eqref{eq:pairs}. Combining
+\eqref{eq:pairs}, \eqref{eq:roots}, \eqref{eq:mean}, and
+\eqref{eq:mainmean} proves \eqref{eq:fix}. The argument uses no upper
+bound on $n$ and no restriction on the components.
+
+\subsection{A deterministic choice of the data}
+
+The variable at one vertex consists of a mark, a pair sampled even if
+unmarked, and two independent orders of the main and new names. The
+number of values is at most $A_0=2(4D)^2((4D)!)^2$. To compute an
+expected size or potential, sum the expectations of the terms at
+individual vertices. Enumerate the assignments in the dependence ball
+of each term. For a square use all ordered pairs of indicators, hence
+unions of two balls. Even before any variables are fixed the number of
+assignments per term is at most
+\[
+           A_0^{\,2D^R}\le 2^{D^{4R}}=\Na .
+\]
+For instance $\log_2 A_0\le1+(8D+2)\log_2(4D)\le D^3$ and
+$2D^{R+3}\le D^{4R}$. Outside the specified balls one may complete
+the data arbitrarily when simulating a fixed schedule.
+
+First compute the expected drops of all candidate sweeps with their
+preceding sweeps specified, as in \eqref{eq:bad}. Next, in the order
+of the new classes, compute the expected sizes after each successive
+batch with the earlier stopping positions fixed. This determines the
+schedule and all unconditional means in $Z$. Now fix one vertex variable
+at a time. Try each value of positive probability and keep one
+minimizing the conditional expectation of $Z$, using the same enumerations
+with already fixed values held constant. Averaging shows that the
+conditional expectation never increases. At the end $Z<1$.
+
+For $n\ge\Na$ even simulating the full schedule anew for each term and
+assignment takes polynomial time. The bounds on $J,R$, on the levels
+and batches, and on the $D^{O(D)}$ local paths and pairs are all at
+most fixed powers of $n$. Distances can be computed by successive
+neighborhood searches. A common vertex probability denominator is
+$100D\,m(m-1)m!r!$. Its $n$th power has bit length $O(nD\log(2D))$.
+Conditioning fixes entire independent vertex variables, so the remaining
+products use divisors of this same denominator power. Integer potentials
+need $O(D+\log n)$ bits. Differences, squares, and expectations use
+only a constant number of powers of the common product denominator and
+polynomial-bit integer scales. Selecting a stopping position does not
+feed a computed probability into a later distribution. All roots in
+integer parameters can be rounded by integer comparisons, and the
+order tests can use powers capped at $n+1$ or bit-length comparisons.
+The algorithm uses the promised bound on $K$ only in its proof. It
+does not compute any $\omega_x$.
+
+\section{Repairing the exceptional holes and meeting the quotas}\label{sec:repair}
+
+The recorded copy still has a main color on every provisional filler
+in every $I_i$. We can therefore use the original main lists on $G-F$
+when dispersing the exceptional holes. The danger is that the shifts
+may change the main colors of many fillers. When these vertices are
+removed from the copy, the main populations might then lose the
+accuracy of \eqref{eq:fix}. We first show how to retain just the part
+of a successful sequence of shifts needed for its gain.
+
+\subsection{Replaying the moves needed for a gain}
+
+Apply Lemma~\ref{lem:clean} to $H_*$ alone on the recorded copy,
+freezing every ordinary hole. Write $b_*=|H_*|$. The final designated
+set $H_*'$ is disjoint from the ordinary holes, has size at most
+$b_*\le2^{-h_0/4}n$, and has fewer than $s$ members in every open
+neighborhood. On the copy a shift preserves all populations, and each
+gain increases exactly one by one. For a double shift each old positive
+position before the meeting is vacated once and its color written once.
+The meeting color is vacated once and written twice.
+
+Within a stretch between gains, a count $u_v\ge s$ becomes at most
+\[
+            u_v-pu_v/4+ps/16\le(1-3p/16)u_v .
+\]
+Smaller counts stay below $s$. There are at most
+\[
+           L=\ceil{16\ell/p}\le2^{25}D\ell^2/s
+\]
+rounds in a stretch, since $D\exp(-3pL/16)\le De^{-3\ell}<1$.
+
+If a stretch ends in a gain, retain that gain. The support $S$ of an
+operation is its path, or the union of its two paths. Its action and
+legality, once the paths and any filling name are specified, read only
+$N[S]=\bigcup_{x\in S}(N(x)\cup\{x\})$ with the lists fixed. Traverse
+the earlier rounds of this stretch backward. In each round retain
+exactly the shifts whose supports meet the union of the read sets of
+all later retained operations. Restore the state at the start of the
+stretch and replay the retained rounds chronologically, followed by
+the gain.
+
+Every retained operation sees precisely its original pre-round state
+on its read set. Indeed every earlier operation writing there was
+retained, and induction on the replayed rounds restores all those
+writes. Frozen holes never move, so the status of a blank on a read
+set also agrees. The shifts of a round read its common input, and
+any subset of its disjoint compatible shifts remains compatible.
+This proves legality without repeating any probabilistic choice.
+Restart the search after the gain on the replayed state. Keep the
+last stretch in full when it succeeds without another gain.
+
+Every support has size at most $4T+2$, and within one round the
+supports are disjoint. For each later retained operation there are
+at most $D(4T+2)$ intersecting earlier supports in the round under
+consideration, charged to distinct vertices of its read set. Starting
+from one gain, the number retained thus grows by a factor at most
+$1+D(4T+2)\le D^3$ per earlier round. There are at most $b_*$ gains
+and at most $b_*$ shifts in each round of the final stretch. For
+$b_*>0$ the number of vertices touched by committed operations is at most
+\begin{equation}\label{eq:replay}
+ b_*(4T+2)(D^{3L}+L)\le b_*D^{5L}
+                \le b_*2^{h_0/8}\le2^{-h_0/8}n .
+\end{equation}
+Here $L\le D^{3L}$, $2(4T+2)\le D^{2L}$, and
+$5L\ell\le5\cdot2^{25}D\ell^3/s\le h_0/8$. If $b_*=0$ no change is
+needed. Recording and filtering the actual rounds has polynomial cost
+in the construction range.
+
+\subsection{Fixing the new classes}
+
+Give $H_*'$ new names greedily, respecting the ordinary roots and
+earlier assignments in $H_*'$. At most $(h_0-1)+(s-1)\le2s-2$
+neighbors constrain a choice, and $r=32s$. Let $J_i$ consist of $H_i$
+and the added exceptional holes of name $i$. Ignore the provisional
+fillers while making these choices. Then delete from each $I_i$ any
+final hole and every neighbor of a newly added root of color $i$.
+Since the fillers were disjoint and each new root has at most $D$
+neighbors, there are at most $(D+1)b_*$ deletions in total. All
+remaining fillers have colors on the repaired copy.
+
+By \eqref{eq:fix} and $2^{-h_0/4}\le D^{-240}$,
+\[
+    |J_i|\le (3\theta/r+2\eps)n<n_i,\qquad
+    \big||J_i\cup I_i|-n_i\big|\le 3\eps n
+\]
+where $I_i$ now denotes the surviving fillers. Indeed
+$3\theta/r<1/(8D)$ and $(D+2)b_*\le\eps n$. Trim excess fillers first.
+Then enlarge deficient classes one at a time. For color $i$ exclude
+$F$, all roots, all other classes' fillers, and all neighbors of $J_i$.
+The remaining pool $U$ includes the current fillers of $i$ and has order
+\[
+ |U|\ge n-(\beta+\eps)n-r(n/k+1)-D(3\theta/r+2\eps)n
+                    \ge n-100sn/D .
+\]
+The middle charge covers all roots and all other fillers because after
+trimming no class exceeds its target. The last inequality follows as
+in \eqref{eq:pool}, with $(1+2D)\eps\le s/D$. Every pool vertex has
+a main color on the repaired copy.
+
+While $|J_i|+|I_i|<n_i$ we have $|I_i|<n_i$, hence
+$|U|-K|I_i|\ge sn/D$ by the calculation in \eqref{eq:margin} with
+actual sizes. Inequality~\eqref{eq:exchange} forces a marked center.
+Search for an uncovered vertex or a nonadjacent pair attached to a
+single member, and take the resulting move. This adds one vertex in
+net size, preserves independence with the roots, and leaves other
+classes fixed. No root is lost, and a released filler has a main
+color available. Each unit of trimming or enlargement changes the
+membership of at most three fillers.
+
+\subsection{Transferring the remaining main colors}
+
+Off the new classes and $F$, use the repaired main colors. Assign first
+names on $F$. This is proper by the original list exclusions. Compared
+with the counts in \eqref{eq:fix}, the changes relevant to a main
+name are covered by the vertices touched in \eqref{eq:replay}, the
+$(D+1)b_*$ possible deletions, and at most $9r\eps n$ filler membership
+changes. Ordinary roots were always excluded, and an exceptional hole
+that stayed blank on the copy contributed no main color at either
+stage. Thus each current main count differs from its target by at most
+\[
+ \big(4\eps+2^{-h_0/8}+(D+1)2^{-h_0/4}+9r\eps\big)n<D^{-15}n,
+\]
+using $r<4D$ and $2^{-h_0/8}\le D^{-120}$.
+
+The main discrepancies now sum to zero. Match surplus units to deficit
+units arbitrarily. For every transfer $i\to j$ switch a distinct member
+of $F_{ij}$ from its first to its second name. The whole demand from
+$i$ is less than $D^{-15}n$, while $|F_{ij}|\ge n/D^4$ for every
+$j\ne i$. Different ordered pairs have disjoint witnesses, and all
+choices on $F$ are compatible with one another and with the lists.
+This realizes the prescribed vector exactly. The repair uses only
+Lemma~\ref{lem:clean}, searches for local exchanges, and elementary
+counting, so it is deterministic polynomial time for $n\ge\Na$.
+Together with the elementary ranges and Proposition~\ref{prop:list}
+below, this proves Theorem~\ref{thm:main}.\hfill$\square$
+
+\section{Exact tests and obstructions at small orders}\label{sec:small}
+
+In the remainder of the paper write
+\[
+       q=\floor{n/k},\qquad Q=\ceil{n/k},\qquad a=n-kq .
+\]
+There are $a$ classes of size $q+1$ and $k-a$ of size $q$. A relabeling
+suffices whenever a construction realizes this multiset. All tests in
+this section are independent of the large constants in
+\eqref{eq:scale}. The cut tests and missing-edge examples develop
+the constructions for triangle-free graphs in \cite{johansson}.
+
+\subsection{A complete test for singletons and pairs}
+
+For $k<n\le2k$, equitability reduces directly to the classical
+Tutte--Berge deficiency formula applied to $\overline G$. We include a
+short proof via Tutte's perfect matching theorem \cite{tutte} so that
+the simultaneous degree, clique, and local-midpoint parameter bounds in
+\eqref{eq:parts} below are completely self-contained.
+
+\begin{criterion}[Odd components]
+Let $k<n\le2k$ and $h=2k-n$. A graph fails to admit its equitable
+prescription if and only if some $S\subseteq V(G)$ leaves more than
+$h+|S|$ odd components in $\overline G-S$. Equivalently, outside $S$
+there is a partition into mutually completely joined parts with more
+than $h+|S|$ parts of odd order. Even parts are allowed.
+\end{criterion}
+
+\begin{proof}
+The $n-k$ pairs of a coloring are a matching in $\overline G$ covering
+all but $h$ vertices. Adjoin $h$ universal vertices to $\overline G$,
+joining them also to one another. The enlarged graph has order $2k$.
+A matching leaving $h$ vertices can be completed by matching those to
+the new vertices. Conversely, removing the new vertices from a perfect
+matching leaves at most $h$ old vertices uncovered, so at least $n-k$
+pairs remain. Discard any excess pairs.
+
+We give the perfect matching criterion used here. An even-order graph
+has a perfect matching if and only if every deletion of a set $S$
+leaves at most $|S|$ odd components. Necessity holds because each such
+component must send a matching edge to a distinct deleted vertex. For
+sufficiency suppose there is a counterexample and add edges while a
+perfect matching is still absent. For each fixed deletion the number
+of odd components never increases on adding an edge, so the resulting
+maximal graph still satisfies the deletion condition.
+
+Let $U$ be its universal vertices. Every component off $U$ is a clique.
+Otherwise a shortest path between suitable nonadjacent vertices gives
+an induced path $x,y,z$ off $U$, and some vertex $w$ is nonadjacent
+to $y$. The four vertices are distinct. Adding either $xz$ or $yw$
+gives a perfect matching necessarily using that new edge. Superpose
+these two matchings, retaining parallel edges. They form alternating
+even cycles. If the new edges lie in different cycles, choose on each
+of those cycles the matching avoiding its new edge, and either matching
+elsewhere. If they lie on one cycle, removing them leaves two paths
+of even edge length, since the removed edges have opposite types.
+Each path has one endpoint from $\{x,z\}$ and one from $\{y,w\}$.
+Join $y$ to the endpoint in $\{x,z\}$ of the other path. Removing
+these two endpoints leaves even orders on both paths, matchable
+consecutively. In each case we obtain a perfect matching of the maximal
+graph, a contradiction. This proves the clique assertion. By the
+deletion condition at $U$ we can now match one vertex of each odd
+clique to a different member of $U$. The remaining cliques are even,
+as is the remainder of $U$ by parity, giving the final contradiction.
+
+In the enlarged graph a deletion leaving any new vertex leaves a
+connected graph and cannot violate the criterion. For the empty
+deletion use the even total order. Deleting all new vertices together
+with $S$ gives exactly the stated odd-component test. Complement
+components are completely joined in $G$ across different components.
+Conversely splitting each part of a completely joined partition into
+complement components cannot decrease the number of odd parts.
+\end{proof}
+
+\paragraph{Upper bounds on the parameters.}
+For $\Delta\le d$ and $\omega\le w$ an obstruction of order $n$ in
+this range exists precisely when there are integers $b\ge0$, $t\ge1$,
+and $u_1,\ldots,u_t\ge1$ satisfying
+\begin{equation}\label{eq:parts}
+\begin{gathered}
+  \sum_{i=1}^t u_i=n-b,\qquad
+  \#\{i:u_i\text{ odd}\}>2k-n+b,\\
+  t\le w,\qquad n-b-u_i\le d\quad(1\le i\le t).
+\end{gathered}
+\end{equation}
+Indeed take $b=|S|$ and the actual complement components for necessity.
+Every vertex in part $i$ has at least $n-b-u_i$ neighbors and lies in
+a clique of order $t$ by taking one vertex per part. Conversely use
+independent parts of the stated orders, join distinct parts completely,
+and add $b$ isolated vertices. This realizes the minimum required
+degrees and clique orders and fails the criterion. Thus an integer bound
+$K\le L$ with $L\ge1$ can be imposed instead of, or together with, the
+corresponding global bounds by requiring
+$n-b-u_i+1+t\le2L$ for each $i$ (equivalently $n-b-u_i+1+t\le2\floor{L}$
+for real $L\ge1$). The isolates need only $L\ge1$.
+Exact parameter equalities require separate care in
+Section~\ref{sec:threshold}.
+
+In particular there is no failure for $k<n\le2k$ and $n\ge2d+1$.
+The number of odd parts has parity $n-b\equiv h+b\pmod2$, so failure
+requires $t\ge b+h+2$. Since $t\le n-b$ we get
+$b\le(n-h-2)/2$. Each part has order at least
+$n-d-b\ge(n+1)/2-b$. Consequently
+\[
+ n-b\ge(b+2)((n+1)/2-b),\qquad
+ (b+2)((n+1)/2-b)-(n-b)=1+b((n-1)/2-b)>0,
+\]
+a contradiction.
+
+\subsection{Stars and complete cuts}\label{sec:cuts}
+
+For $K_{1,d}$, $d>0$, with $z$ isolates and $k\ge2$, the exact test
+is $q\le z+1$. Only isolates can share the center's class. If $q\ge1$
+give the center a smallest class and fill it with isolates. The rest
+is independent. If $q=0$ use distinct names. Thus the bare star first
+works at $\floor{(d+1)/2}+1\le\ceil{(d+3)/2}=K$. In a disjoint union
+with an arbitrary graph $W$ the center requires $q\le1+\alpha(W)$,
+where $\alpha(W)$ is the maximum independent-set order. The latter
+condition alone need not color $W$.
+
+For a complete bipartite cut define the set of available sums
+\[
+ \mathcal S=\bigcup_{j=0}^k
+   [jq+\max(0,j-k+a),\,jq+\min(j,a)]_{\Z},
+ \qquad [l,r]_{\Z}=[l,r]\cap\Z .
+\]
+Among $j$ selected quotas the number of larger ones ranges over every
+integer between $\max(0,j-(k-a))$ and $\min(j,a)$, so these are
+exactly the subfamily sums.
+
+\begin{criterion}[Complete cuts and multipartite graphs]
+For $K_{u,v}$ together with $z$ isolates the prescription is feasible
+if and only if $\mathcal S\cap[u,u+z]\ne\varnothing$. For a complete
+multipartite graph with isolates the exact condition is the existence
+of disjoint subfamilies of quotas, one per part, whose sums are at
+least the respective part sizes.
+\end{criterion}
+
+\begin{proof}
+No class can meet two parts. In the bipartite case the labels used by
+the first side have total capacity at least $u$ and at most $n-v=u+z$.
+Conversely any such subfamily leaves capacity at least $v$ on its
+complement. Assign the two sides and fill all unused slots with
+isolates. The same reasoning applies to arbitrarily many parts, allowing
+also labels used only by isolates.
+\end{proof}
+
+With no isolates and equal positive quotas the multipartite condition
+reduces to divisibility of every part by the quota; for general
+equitable quotas with zero isolates, compare the $r=1$ case of Yen's
+criterion \cite{yen}. This includes
+Tur\'an graphs and singleton parts forming a joined clique.
+In particular $K_{kt,kt}$ with $t\ge1$ has common quota $2t$ and
+works precisely for even $k$. Odd $k$ by itself is insufficient for
+failure. At $k=5$ the sides of $K_{6,6}$ take $3+3$ and $2+2+2$.
+
+For $K_{u,v}\sqcup W$, choose a partition of $W$ into independent
+sets $W_i$, possibly empty, with $|W_i|\le n_i$. The test is whether
+for some such choice a subfamily of $n_i-|W_i|$ sums to $u$.
+Restriction of a coloring to $W$ gives necessity, and filling the
+two sides with the residual quotas gives sufficiency.
+
+\paragraph{A flow test when $W$ is a union of cliques.}
+For each subset of labels assigned to the first side, assign its
+complement to the second. Make a network from a source through the
+cliques and the two sides to the labels and then to a sink. The
+capacities are as follows.
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Arc & Capacity\\
+\midrule
+Source to each clique & Order of that clique\\
+Source to the two sides & $u$ and $v$, respectively\\
+Clique to each label & $1$\\
+Side to each of its assigned labels $i$ & $n_i$\\
+Label $i$ to the sink & $n_i$\\
+\bottomrule
+\end{tabular}
+\end{center}
+A coloring induces a flow of value $n$. Conversely an integral flow
+of value $n$ saturates all source and sink arcs, gives distinct labels
+in every clique, and permits filling the independent sides freely.
+For completeness, start at zero and augment by one along a residual
+source-to-sink path, using a backward arc to cancel a unit of existing
+flow. All flows remain integral. When there is no path, the set
+reachable from the source has saturated outgoing arcs and zero incoming
+flow. Its cut capacity equals the flow value and bounds every flow
+above. This proves the test, including the case of one disjoint clique.
+
+\subsection{The first obstruction beyond twice the degree}
+
+For odd $k\ge3$ take the common quota three and the graph
+\begin{equation}\label{eq:cut}
+    K_{u,u}\sqcup K_1,\qquad u=(3k-1)/2,\qquad n=3k=2\Delta+1 .
+\end{equation}
+Here $u\equiv1\pmod3$, so $[u,u+1]$ misses every multiple of three.
+Both midpoints equal $\ceil{(\Delta+3)/2}$ since $\omega=2$.
+Consequently $k-K=k/4+O(1)$, greater than $E$ for all sufficiently
+large odd $k$. The example forces a lower bound $2\Delta+2$ on the
+eventual order along this sequence, even with any sublinear error
+in place of $E$. This is a failure at a prescribed palette size.
+
+Adding edges within a side preserves the failure. In particular make
+$t$ vertices of one side a clique, $1\le t\le u$. The new values
+$\Delta'=u+t-1$ and $\omega'=t+1$ are both attained at any member
+of that clique. Thus both midpoints increase by $t-1$, leaving linear
+slack if $t=o(k)$. The identity $n=2\Delta+1$ in \eqref{eq:cut}
+uses the degree before this addition.
+
+\subsection{Cuts with a four-cycle-free graph of missing edges}
+
+Let $A,B$ be independent sides of size $u$ with all cross edges present
+except those of a bipartite graph $P$ of maximum degree $b$ containing
+no four-cycle. Adjoin a disjoint graph $W$. A mixed class, meaning
+one meeting both sides, induces a complete bipartite subgraph of $P$
+on its side vertices. It must therefore use a single vertex on one
+side and at most $b$ vertices on the other.
+
+This gives an exact finite test also when mixed classes are possible.
+Choose the $W_i$ as above, and set $c_i=n_i-|W_i|$. For a subset of
+the labels choose vertex-disjoint stars in $P$, one per chosen $i$,
+with center on either side and exactly $c_i-1\ge1$ leaves. If their
+union uses $u_A$ vertices of $A$ and $u_B$ of $B$, require a subfamily
+of the remaining $c_i$ to sum to $u-u_A$. Its complement then sums to
+$u-u_B$. Accept if any choice passes. Necessity follows by taking
+the mixed classes. Conversely the stars give independent mixed classes
+in the original cut, and all remaining side vertices can be placed in
+the indicated one-sided classes. Disjointness from $W$ completes the
+proof of sufficiency.
+
+In particular, if $1+b+\alpha(W)<q$, no mixed class can reach quota,
+and the residual test for a complete cut is exact. A necessary
+consequence is $\mathcal S\cap[u,u+|W|]\ne\varnothing$.
+The subset sums alone disregard the restrictions within $W$.
+
+For an explicit family, fix $q\ge3$, take $|W|=q-2$,
+$b=q-2-\alpha(W)$, and choose odd $k$ with
+\[
+       u=(k-1)q/2+1>2^{b+1}.
+\]
+On the two copies of $\Z/u\Z$ delete the pairs $(x,x+2^j)$ for
+$0\le j<b$. The missing graph is $b$-regular. Its shifts have distinct
+nonzero ordered differences. Indeed the sign orders the two exponents,
+the highest power of two dividing the difference gives the smaller
+exponent, and then the other exponent is determined. Distinct
+differences remain distinct modulo $u$ by the size bound. Two common
+missing neighbors of two vertices would repeat an ordered difference,
+so the missing graph has no four-cycle. Now $n=2u+q-2=kq$ and
+$1+b+\alpha(W)=q-1$. The interval
+\[
+       [u,u+|W|]=[(k-1)q/2+1,\,(k+1)q/2-1]
+\]
+lies strictly between successive multiples of $q$, proving failure.
+For large $k$, $\Delta=u-b$ and
+\[
+           n-2\Delta=3q-6-2\alpha(W),\qquad k/\Delta\longrightarrow2/q .
+\]
+Thus fixed $q>4$ eventually falls below the midpoint, and for $q=4$
+the difference $k-\Delta/2$ stays bounded. The case $q=3$ gives
+\eqref{eq:cut}. If $q$ grows and $b=o(u)$ then $k/\Delta\to0$.
+These cuts alone do not give a correction of order $3Q$ in the
+midpoint range.
+
+\subsection{Five-cycle blow-ups and fixed templates}\label{sec:cycle}
+
+In $C_5[K_t]$ the compatible pairs of clique parts form a five-cycle
+in the complement. Repeat that cyclic order $t$ times, taking a fresh
+vertex of the indicated part each time. Consecutive vertices of the
+resulting path are compatible. Disjoint consecutive pairs give a
+matching of size $\floor{5t/2}$. For $\ceil{5t/2}\le k<5t$ take $5t-k$
+of these pairs and leave the other vertices single. Together with the
+independence bound of the corollary and the distinct-name case, this
+proves feasibility exactly for $k\ge\ceil{5t/2}$.
+
+Next replace every cycle vertex by an independent part of size $t\ge1$.
+The induced five-cycle rules out $k\le2$. For $k=3$ a color can meet
+at most two parts, so the five parts have at most six incidences with
+colors. With five incidences each part is monochromatic and some color
+takes two parts. With six incidences exactly one part is split between
+two colors and each color meets two parts. The color avoiding the split
+part takes two whole parts. Hence $2t\le\ceil{5t/3}$, which forces
+$t\le2$. For $t=1,2$ give two consecutive parts of the compatibility
+cycle to one color. The remaining three parts form a path in that
+cycle. Give the two ends different colors and split the middle part
+as evenly as possible between them. The sizes are $2,2,1$ or $4,3,3$.
+
+For $k\ge5$ line up the parts in compatibility order and cut the line
+into the prescribed lengths, each at most $t$. Every nonempty block
+meets at most two consecutive parts. For $k=4$ write the lengths as
+$t+e_i$ with $e_i\ge0$ and $\sum_i e_i=t$. In boundary coordinates
+the $j$th block starts at $(j-1)t+\sum_{i<j}e_i$ and ends at
+$jt+\sum_{i\le j}e_i$. It lies within parts $j,j+1$, so this also
+works. Thus every $k\ge4$ is feasible.
+
+More generally fix a template on $b$ vertices, replacing each vertex
+by a clique or independent set of specified size and each edge by a
+complete join. A class of size $n_i$ has a vector of nonnegative
+integer contributions of sum $n_i$, with independent support in the
+template and coordinates at most one on clique parts. Start from the
+vector of part orders and successively subtract any such vector
+bounded by the remaining counts. Accept exactly when zero is reachable
+after the last quota. Every coloring gives such a sequence. Conversely
+use arbitrary unused vertices of each part in the specified numbers
+at each step. There are at most $(n+1)^b$ states per step and at most
+that many candidate vectors per state, polynomial for fixed $b$.
+Graphs arising from a $b$-vertex template have neighborhood diversity at
+most $b$, for which a stronger fixed-parameter algorithm is known
+(Cordasco, Gargano, and Rescigno \cite{cgr}); the short dynamic program
+here suffices for direct verification of our cuts and blow-ups.
+This includes unequal blow-ups, cuts with a clique joined to one or
+both sides, and disjoint unions of templates of bounded total size.
+A complete cut in this test need not be a component.
+
+\section{A finite formula for the eventual order}\label{sec:threshold}
+
+Fix $d\ge0$, $1\le w\le d+1$, and
+$k\ge\ceil{(d+1+w)/2}+E$, using $D=\max(2,d+1)$ in
+\eqref{eq:scale}. One may prescribe $\Delta=d$ and $\omega=w$, or
+use upper bounds $\Delta\le d$ and $\omega\le w$. The proof of
+Theorem~\ref{thm:main} works with these upper bounds throughout.
+In \eqref{eq:active} we still have $k\ge D/2+E$ for $D=d+1$,
+and $D=2$ is elementary. All degree and ball counts are upper bounds,
+and the actual local parameter satisfies $K\le k-E$. Alternatively
+fix $\Delta=d$ and require $K\le k-E$ in place of the global clique
+condition. Then any admissible graph has $K\ge D/2$.
+
+Let $B_n$ denote feasibility of the following finite system. Use Boolean
+variables $e_{xy}$ indexed by unordered pairs of $[n]$. Bound every
+degree sum by $d$, requiring some sum to equal $d$ for exact degree.
+For a clique upper bound, require at least one missing pair in every
+$(w+1)$-set. For equality also require the presence of some $w$-clique.
+For the local condition forbid, for each nonempty $U\subseteq[n]$ and
+$x\in U$, the conjunction that $U$ is a clique and
+$d(x)+1+|U|>2(k-E)$. This is equivalent to the local bound by taking
+a largest clique through each vertex. Finally, for every labeled
+partition $(X_i)_{i=1}^k$ of the prescribed sizes require
+\begin{equation}\label{eq:boolean}
+                 \sum_{i=1}^k\ \sum_{\{x,y\}\subseteq X_i}e_{xy}\ge1 .
+\end{equation}
+The prescription can be any equitable one at that order.
+
+\begin{claim}[Eventual order]
+For $k<4D$ the least positive integer from which every order works
+for the chosen specification is
+\begin{equation}\label{eq:onset}
+          1+\max\bigl(\{0\}\cup\{n:k<n<\Ne,\ B_n\}\bigr).
+\end{equation}
+For $k\ge4D$ it is one.
+\end{claim}
+
+\begin{proof}
+Every satisfying edge set fails to admit the prescription by
+\eqref{eq:boolean}. Conversely the edge set of a failing graph satisfies
+every partition inequality. Orders at most $k$ work by distinct names
+and orders at least $\Ne$ by Theorem~\ref{thm:main}. The largest
+remaining failure, if any, gives \eqref{eq:onset}. The elementary
+all-orders branch proves the other case. The zero in the maximum
+also accounts for vacuous specifications.
+\end{proof}
+
+For a fixed graph one can discard zero quotas and try every independent
+set containing the least remaining vertex and having a remaining quota
+size. Delete the chosen set and one such quota. Induction on the order
+proves exactness, since any coloring places that vertex in one of the
+tried sets. For the graph search one may start without edges and branch
+on an unhit partition by inserting one edge inside one of its blocks.
+Prune violations of upper bounds. After all partitions are hit,
+enumerate any additional edges needed for equalities. To see completeness,
+follow subsets of a witnessing edge set. Each unhit partition must
+contain an internal edge of that witness, and the upper bounds persist
+on subsets. One can use \eqref{eq:parts} directly in its upper-bound
+range. Formula~\eqref{eq:onset} is an exhaustive search made finite by
+Theorem~\ref{thm:main}, and may require exponentially many graph choices
+at a single order. Its general reduction is the finite cutoff, and it
+yields no linear upper estimate.
+
+\section{Lists, correspondence constraints, and capped moves}\label{sec:lists}
+
+A list assigns each vertex a set of available names from a common
+universe. In a proper list coloring adjacent vertices receive different
+names from their lists. The equitable list condition of Kostochka,
+Pelsmajer, and West \cite{kpw} caps every population at $Q$. Following
+Kierstead, Kostochka, and Xiang \cite{kkx}, we call
+a coloring \emph{strongly equitable} with parameter $k$ if it also
+has at most
+\[
+                       a'=n-(Q-1)k,\qquad 1\le a'\le k
+\]
+names of size $Q$. When $k$ divides $n$ this gives $a'=k$.
+The cap alone would allow sizes $3,3,1$ for $n=7$, $k=3$.
+
+We note that Peng and Wu \cite{stronglist} establish deterministic
+polynomial-time strongly equitable list coloring in the strictly wider
+range $k>\Delta$ (with truncation for longer lists). The first part of
+Proposition~\ref{prop:list} below gives a short, self-contained
+independent proof in the narrower range $k\ge\max(1,2\Delta)$, keeping
+the elementary branch of Theorem~\ref{thm:main} completely independent
+of external inputs.
+
+\begin{proposition}[Strong list coloring and projection]\label{prop:list}
+At every order, lists of size at least $k\ge\max(1,2\Delta)$ admit
+a strongly equitable coloring with parameter $k$, constructible in
+deterministic polynomial time.
+
+In the range of Theorem~\ref{thm:main} the same population guarantees
+hold if a map from the universe of names to $[k]$ is surjective on
+each list. The analogous conclusion holds in a correspondence system
+if a map from list occurrences to $[k]$ is surjective on each vertex's
+list, takes the same image on every occurrence of the same global name,
+and assigns equal images to every forbidden pair. The constructive
+conclusion uses the map as input and the corresponding order bound of
+the theorem.
+\end{proposition}
+
+\begin{proof}
+For the first assertion truncate each list to size $k$. For $n\le k$
+choose distinct names greedily. Otherwise start with a greedy proper
+coloring, possible since $k>\Delta$. We give a direct transfer argument
+for the stated range.
+
+At an integer level $b$ make a directed graph on all names, including
+unused ones. Draw an arc $i\to j$ for $i\ne j$ if some vertex of color
+$i$ lists $j$ and has no neighbor of color $j$. Store such a witness.
+Search from all names with more than $b$ users. A simple directed path
+to a name with fewer than $b$ users allows transfers in reverse order.
+The witnesses are distinct because their initial names are distinct.
+When a witness moves, the destination has only lost a member since
+the search, or is the unchanged final destination. Thus all transfers
+are legal and the total excess $\sum_i\max(0,|C_i|-b)$ decreases by
+one, writing $C_i$ for the current class in this proof.
+
+First take $b=Q$. If there is a source and no such path, every reachable
+name has at least $b$ users. For $t$ reachable names with $N$ users
+in total, $N>bt$ forces $t<k$ since $n\le bk$. Each of these users
+lists at least $k-t$ outside names, all blocked by outside neighbors.
+Moreover $t\ge k-\Delta$, since all names available at any one source
+user are reachable, including its current name. For $\Delta>0$,
+counting cross edges gives
+\[
+           (k-t)N\le\Delta(n-N)<\Delta b(k-t).
+\]
+This contradicts $N>bt\ge b\Delta$ because $k\ge2\Delta$. For
+$\Delta=0$ no outside name can be blocked, also impossible. Hence
+repeated transfers attain the cap.
+
+Now take $b=Q-1\ge1$ while more than $a'$ names are full. The sources
+are precisely the full names, and a path transfer preserves the cap.
+If no path exists, the reachable names satisfy
+\[
+      N\ge bt+\#\{\text{full names}\}>bt+a',\qquad n=bk+a'.
+\]
+Again $t<k$, $n-N<b(k-t)$, and the same count gives a contradiction.
+At most $n$ units of excess can be removed at each of the two levels.
+Rebuilding the arcs and finding the witnesses and paths are polynomial
+in the input size.
+
+For the projection assertion call the fibers of the map bins. Choose
+one representative of each bin at each vertex. Color the graph with
+bin indices by Theorem~\ref{thm:main} and lift each index to its local
+representative. Different bins exclude equality of actual names and,
+under the stated condition, every forbidden pair. A name has a unique
+bin, so its population is at most $Q$. Each bin of size $Q$ contributes
+at most one such name and no smaller bin can contribute one. Exactly
+$a'$ bins have size $Q$, also when $Q=1$. This proves the result.
+\end{proof}
+
+With identical lists of size $k$, the upper bound on the total number
+of users is $k(Q-1)+a'=n$. Equality requires precisely $a'$ names
+of size $Q$ and all others of size $Q-1$. Relabeling gives any equitable
+prescription. This proves the all-orders improvement in
+Theorem~\ref{thm:main} independently of its large-order argument.
+
+\subsection{Three small failures of transfer arguments}
+
+On $K_{6,6}$ give the first side names $1,2$ with three users each
+and the second side names $3,4,5$ with two each. Prescribe sizes
+$(2,3,3,2,2)$. Every name on the opposite side is blocked, so no
+directed class-transfer path from the surplus to the deficit exists.
+Exchanging labels $1,3$ throughout solves the instance.
+
+On the three-vertex path leave its two ends blank and give the middle
+vertex a name with quota one. Each end can separately take this
+unique neighbor's color if the middle is cleared. The fork that fills
+both ends uses that name twice. Thus the gain in Lemma~\ref{lem:path}
+can violate a quota even for ordinary colors.
+
+In correspondence coloring, also called DP-coloring, an edge may
+forbid the pairs of a matching between its two lists. Consider the five
+vertices $h,h',x,y,z$ with lists $\{1,2\}$ and constraints
+\[
+\begin{array}{c|c}
+ \text{edges} & \text{only forbidden pair on each edge}\\ \hline
+ hx,\ h'y     &(1,1)\\
+ xy,\ xz,\ yz &(2,2)
+\end{array}
+\]
+and no other edges. Leave $h,h'$ blank and set
+$(\phi(x),\phi(y),\phi(z))=(1,1,2)$. The paths $(h,x,z)$ and
+$(h',y,z)$ each have unique blockers and each shift separately is legal.
+Together the shifts put $2$ on both $x$ and $y$, violating $xy$.
+The two adjacent vertices could share their old name under the
+correspondence constraint. This invalidates the inference about
+repeated assignments in the backward tree. The example concerns the
+proof step and gives no uncolorability conclusion.
+
+\subsection{A closed set of one-hole states at arbitrarily large orders}
+\label{sec:trap}
+
+With a quota on each name, allow a hole to take an unblocked deficient
+name (a fill), to take a name with a unique blocking neighbor and clear
+that neighbor (a shift), or to take an unblocked full name and clear
+any one of its owners (a jump). A sequence of moves keeps all quotas
+as upper bounds.
+
+\begin{obstruction}[Connected bipartite graphs]
+For every $k=2m\ge4$ and $q\ge3$ there is a connected bipartite
+graph of order $kq+1$ with $\Delta=k+1$, $\omega=2$, and $K=m+2$,
+having a feasible prescription and a proper one-hole state from which
+no sequence of the allowed moves completes the coloring.
+\end{obstruction}
+
+\begin{proof}
+Use left vertices $x_{i,a}$ and right vertices $y_{j,a}$ for
+$i,j\in[m]$ and $a\in\Z/q\Z$, with one extra left vertex $h$.
+Join $x_{i,a}$ to $y_{j,a}$ and $y_{j,a+1}$ for all $j$, and join
+$h$ to $y_{j,0},y_{j,1}$ for every $j$. Two steps can change the left
+index and advance the residue by one, and all right vertices and $h$
+are attached. The graph is connected. Every indexed left vertex and
+$h$ have degree $2m$. Right vertices have degree $2m$ except at
+residues $0,1$, where they have degree $2m+1$. Bipartiteness and the
+absence of isolates give $\omega_x=2$ everywhere, hence
+$K=\ceil{(k+4)/2}=m+2$.
+
+A row consists of the $q$ vertices of one fixed index on one side.
+Give every row its own name and leave $h$ blank. Prescribe $q$ for
+all names except the first right name, whose quota is $q+1$. Every
+possible left hole has two neighbors in \emph{each} right name as
+long as the right rows stay fixed. It can neither fill nor shift
+nor jump with any right name. Every left name is full and unblocked
+there. Hence each possible move is a jump with a left name and leaves
+a hole on the left, all left names full, and the entire right side
+unchanged. This invariant is closed under all moves. The jumps are
+reversible, so the reachable states form a closed component.
+
+Exchange the names of the first left and first right rows throughout
+and give $h$ the first right name. This meets all quotas and is proper
+because each name occurs on just one side. For large even $k$ we have
+$k-K=k/2-2\ge E$ since $D=k+2$. For any such fixed $k$ we can take
+$q$ larger than either threshold in \eqref{eq:scale}.
+\end{proof}
+
+Thus a given capped partial coloring need not admit monotone completion
+by these moves. The construction leaves open an argument starting
+from a globally maximum capped state or allowing simultaneous exchanges
+of several rows.
+
+\section{A smaller error for graphs with small components}\label{sec:components}
+
+A component can be recolored by an arbitrary permutation without
+affecting any other component. We exploit this freedom twice. First
+we distribute each label nearly evenly over groups of components,
+omitting a block of labels in each group. Then a transfer to an
+omitted label is safe if all its donors in that group have a common
+old label. Two groups per block allow us to arrange this even when a
+transfer must be routed through an intermediate label.
+
+\begin{lemma}[Conversion from an ordinary coloring]\label{lem:convert}
+Suppose every component has order at most $B$, $t\ge1$ is an integer,
+$k\ge2t+1$, and $G$ has an ordinary $(k-2t)$-coloring. Put
+$p_0=\ceil{k/t}$ and $H_0=\ceil{B/t}$. If
+\begin{equation}\label{eq:components}
+                      n\ge128k(p_0-1)H_0 ,
+\end{equation}
+then every equitable $k$-prescription is feasible. Given any such
+ordinary coloring, the conversion is deterministic polynomial time.
+\end{lemma}
+
+\begin{proof}
+In each component separately split every positive color class of size
+$x$ into exactly $\ceil{x/H_0}$ pieces by filling every piece to size
+$H_0$ except possibly the last. The number of extra pieces over the
+number of positive classes is
+\[
+        \sum_{x>0}(\ceil{x/H_0}-1)<\sum_{x>0}x/H_0\le B/H_0\le t ,
+\]
+where the sums run over the positive class sizes with multiplicity.
+Thus there are at most $k-t$ independent pieces in a component.
+In the original cyclic order of the $k$ labels form $p_0$ consecutive
+blocks of size $t$ except possibly the last. Let $b_j$ be the size
+of block $j$ and put $\mu=n/(2k(p_0-1))$. For each block prepare two
+groups $(j,0),(j,1)$ of components, each with target order
+$(k-b_j)\mu$. Their targets sum to $2(p_0k-k)\mu=n$.
+
+Fix orders of the groups and the components. Round each cumulative
+target down to the last component boundary at or before it. The last
+boundary is exactly $n$. Each cumulative error lies in $(-B,0]$, so
+the order of each group differs from its target by less than $B$.
+In both groups for $j$ omit all labels of block $j$.
+
+\paragraph{Balancing within and across groups.}
+In a given group process its components in order. Assign each
+component's pieces, padded by zero sizes, in decreasing size to the
+$k-b_j$ available labels in increasing order of their current totals.
+For a pair of labels the difference of the added sizes has sign
+opposite to the previous difference whenever both are nonzero.
+Thus the new absolute difference is at most the larger of the old
+one and $H_0$. Starting at zero gives spread at most $H_0$.
+The group average differs from $\mu$ by less than $B/(k-b_j)\le H_0$
+since $k-b_j\ge t$. Each available total is within $2H_0$ of $\mu$.
+
+We may now permute the available labels throughout each group.
+For this group take the deviations from $\mu$ on available labels,
+putting zero on omitted ones. Maintain the cumulative deviations of
+preceding groups. Assign the available deviations in decreasing order
+against the increasing cumulative sums on available positions. When
+both members of a pair are available, the new absolute difference is
+again at most the larger of its old value and $H_0$. When both are
+omitted the difference is unchanged. When exactly one is omitted the
+absolute difference increases by at most $2H_0$. The last case occurs
+at most four times for any pair, since each label is omitted twice.
+The final spread is at most $H_0+4(2H_0)=9H_0$.
+
+Each label was available in $2(p_0-1)$ groups. Since
+$2(p_0-1)\mu=n/k$, its cumulative deviation is its total minus $n/k$.
+These deviations
+sum to zero, hence each has absolute value at most $9H_0$.
+Subtracting the prescribed sizes from the actual counts gives integer
+discrepancies $d_i$ with $\sum_i d_i=0$ and $|d_i|\le10H_0$.
+
+\paragraph{A cycle of transfers.}
+Order the labels so that a positive partial sum is followed by a
+nonpositive entry and a negative partial sum by a nonnegative entry.
+At zero choose any remaining entry. The remaining sum is the negative
+of the current sum, so this is always possible. All partial sums are
+in $[-10H_0,10H_0]$ by induction. Rotate the order just after a minimum
+partial sum, including zero among the candidates. Since the total is
+zero, the new partial sums lie in $[0,20H_0]$. Along the cycle send
+from each position to the next its partial sum, omitting zero transfers.
+At label $i$ the difference between outgoing and incoming amounts is
+$d_i$.
+
+If an arc $i\to l$ is within one block, replace it by two arcs of the
+same amount through the label $i+t$ modulo $k$ in the original label
+order. The intermediate lies outside the block, since both circular
+distances $t$ and $k-t$ are at least $t$, and a block has at most $t$
+consecutive positions. Distinct replaced sources have distinct
+intermediates. The new arcs all cross blocks, net amounts are unchanged,
+and each label sends at most $40H_0$ units, counting its own outgoing
+arc and at most one extra outgoing arc as an intermediate.
+
+\paragraph{Realization on the vertices.}
+For an arc $i\to l$, let $j$ be the block containing $l$. Use vertices
+of original name $i$ in group $(j,0)$ for a direct arc or the second
+leg of a replacement. Use group $(j,1)$ for a first leg. In each
+required group there are at least $\mu-2H_0\ge62H_0$ such vertices by
+\eqref{eq:components}. Select distinct donors and make all changes
+simultaneously. In particular an intermediate sends its own original
+vertices, without having to pass on the vertices it receives.
+
+Within a receiving group the name $l$ was absent. It receives from
+at most one source there, by the single incoming arc of the original
+cycle for $(j,0)$ and by injectivity of the intermediate labels for
+$(j,1)$. Its arrivals therefore form an independent set in that group.
+There are no edges between groups. The net transfers correct every
+discrepancy. The procedure uses sorting, counting, and at most one
+final change per selected vertex, all in deterministic polynomial time.
+\end{proof}
+
+\begin{theorem}[Small components]\label{thm:small}
+Put $t=2^{20}\ceil{\sqrt{D\ell^3}}$. If
+\[
+ k\ge K+2^{18}t=K+2^{38}\ceil{\sqrt{D\ell^3}},\qquad
+ n\ge128k(\ceil{k/t}-1)\ceil{B/t},
+\]
+where $B$ is the largest component order, then every equitable
+prescription is feasible. The error is $O(\sqrt D\log^{3/2}(2D))$.
+Lemma~\ref{lem:convert} applies to any supplied $(k-2t)$-coloring.
+Given just the graph, $k$, and the prescription, a uniform deterministic
+polynomial-time algorithm suffices under the additional condition
+$n\ge D^{D^{20}}$. The cases $k\ge n$ and $k\ge\max(1,2\Delta)$
+require none of these conditions.
+\end{theorem}
+
+\begin{proof}
+The elementary cases follow from Section~\ref{sec:intro} and
+Proposition~\ref{prop:list}. Otherwise $k<4D$, so $t<D/2^{16}$,
+$D>2^{72}\ell^3$, and $t^2\ge2^{40}D\ell^3$. Indeed
+$2^{20}\sqrt{D\ell^3}\le t<D/2^{16}$ gives the strict lower bound
+on $D$ by squaring. Use $k-3t$ common main colors, at least $K+t$,
+so \eqref{eq:slack} holds with $t$ in place of $s$. For existence alone,
+an ordinary $(k-2t)$-coloring already follows from \cite{local}, which
+gives palette size $K+2^{19}\ceil{\sqrt{D\ell^3}}$ whereas here
+$k-2t\ge K+(2^{18}-2)2^{20}\ceil{\sqrt{D\ell^3}}$. We derive the
+ordinary coloring directly at this scale, using only the path and
+dispersion arguments of Sections~\ref{sec:paths} and~\ref{sec:clean},
+so that the proof is self-contained and supplies the uniform
+deterministic complexity bound under $n\ge D^{D^{20}}$.
+
+Substitute $s=t$ in the paths, clocks, and menus and change the
+opening parameters to
+\[
+             \lambda=2,\qquad \theta=4096\ell/t,\qquad
+             M=1/(4096\ell).
+\]
+We have $1/D\le\theta<1$ and $T=\ceil{2D\ell/t}\le3D\ell/t\le t$.
+The clique argument still uses $2/8+2M+1/32<1$ and the four counts
+\eqref{eq:words} hold with these parameters. At opening the individual
+marginals are at most $1/(t\theta)=M$. The largest $\floor{t/2}$
+marginals have sum at most $\log_2 D\le\ell$. Every remaining
+marginal is at most $4\ell/t$, so the sum of squares is bounded by
+\[
+                 \ell M+4\ell T/t\le1/4096+12/(2^{40}\ell)<1/32 .
+\]
+The conditional exponential estimate now gives failure probability
+per interior test at most
+\[
+        \exp\left(\frac{4T\ell/t-(\log2)/8}{M}\right)\le D^{-32}.
+\]
+Indeed $4T\ell/t\le12/(2^{40}\ell)$, $(\log2)/8\ge1/12$, and
+$32M\log D\le32/4096$. Thus \eqref{eq:laws} holds at the new scale.
+
+For the rounding and selection estimates use $p=t/(2^{20}D\ell)$.
+Then
+\[
+  2\theta\le\frac{t}{1024D},\qquad
+  \delta=\frac{16T\ell}{t}\le\frac{48}{2^{40}\ell}
+          \le\frac{2^{-30}}{\ell},\qquad
+  pt=\frac{t^2}{2^{20}D\ell}\ge2^{16}\ell^2 .
+\]
+The rounding error $10/D^5$ still fits the bounds in
+\eqref{eq:menus} since $t<D$ and $D>2^{72}\ell^3$. The outgoing
+loss estimate is at most $48pD\ell/t\le1/4096$, the reverse estimate
+is $\delta$, and the two tails in \eqref{eq:loss} use just these
+bounds and $pt$. The scope counts use $T\le D$, so they are unchanged.
+Consequently we may designate all vertices initially and obtain a
+partial main coloring with fewer than $t$ holes in every neighborhood.
+The holes induce maximum degree at most $t-1$. Color them greedily
+with $t$ fresh colors, giving the required ordinary $(k-2t)$-coloring.
+Now $k\ge2t+1$, and Lemma~\ref{lem:convert} completes the proof of
+existence.
+
+For construction, $D^{O(D)}$ path enumeration and
+$(1+D^6)^{D^{18}}\le D^{7D^{18}}\le D^{D^{20}}$ assignments per scope
+are polynomial in $n$ under the additional order hypothesis. The
+witness enumeration, rational arithmetic, and subsequent conversion
+have the polynomial bounds already proved. No large-order population
+calculation is needed for this theorem.
+\end{proof}
+
+For $k<4D$, one convenient sufficient form of \eqref{eq:components} is
+\[
+                     n\ge2048D^2(B/t^2+1/t).
+\]
+Indeed $\ceil{k/t}-1\le k/t$ and $\ceil{B/t}\le B/t+1$. In particular
+a polynomial upper bound on $B$ in terms of $D$ gives a polynomial
+sufficient order for existence in this range.
+
+\section{Limitations and open problems}\label{sec:limits}
+
+\paragraph{The error on connected graphs.}
+With path slack $s$, the estimates give $O(n/s)$ holes in expectation
+and $O(n/(sr))$ roots per new name. Their neighbors can cost
+$O(Dn/(sr))$ vertices of the available pool. When $k$ is comparable
+to $D$ and both $k-K$ and $r$ are of order $s$, the guaranteed
+margin in \eqref{eq:margin} is of order $sn/D$. Paying the full
+neighborhood charge out of this margin requires
+\[
+                s^2r\gtrsim D^2,\qquad
+                s^3\gtrsim D^2\quad\text{if }r\asymp s .
+\]
+The growing symbol weight removes a logarithm from the count of holes.
+For $s$ of order $\sqrt D\log^{3/2}(2D)$, however, $D^2/s^3$ is
+unbounded. This limits the estimate and gives no lower bound on the
+true error. Can one extend independent sets at lower cost per root,
+perhaps by moving roots between classes? An error depending only on
+the gap $\Delta+1-\omega$ also remains beyond this argument.
+
+\paragraph{Order and computation.}
+Example~\eqref{eq:cut} forces eventual order at least $2\Delta+2$
+on a sequence of parameters. The gap to $\Ne$ is large. The
+$2^{12h_0}$ sweeps lead to radius $R$ and to the variance charge
+$nD^{2R}$, while enumeration in pairs of balls leads to the further
+exponential in $\Na$. Better concentration alone would leave that
+enumeration cost. We have neither a near-linear general order bound
+nor a uniform polynomial-time construction throughout
+$\Ne\le n<\Na$ in the nontrivial range. For larger quotas the finite
+test \eqref{eq:onset} leaves the structure of general obstructions
+undetermined.
+
+\paragraph{Why splitting the vertices is different.}
+For a connected graph take $B=n$ in \eqref{eq:components}. Its right
+side is at least $128(k/t)(p_0-1)n>n$, so the hypothesis cannot hold.
+Edges between groups would invalidate the independent permutations
+and the final transfers. A random bipartition need not even halve the
+clique parameter. In a complete multipartite graph with $w$ parts of
+size $b$, assign vertices independently and fairly to two bins. A
+fixed bin has clique number equal to the number of represented parts,
+of expectation $w(1-2^{-b})$. This can approach $w$ although each
+vertex expects half its neighbors in that bin.
+
+\paragraph{Lists, correspondences, and larger exchanges.}
+Arbitrary lists can destroy the permutation symmetry behind
+\eqref{eq:pairs} and \eqref{eq:mainmean}. Arbitrary edge matchings
+can also destroy the backward clique argument. The additional local
+sparsity used for correspondence coloring in \cite{johansson} does
+not follow from the midpoint hypothesis. We leave open the analogous
+large-order bounds for unrestricted lists and DP-coloring in the
+sub-degree midpoint range (above the maximum degree, \cite{stronglist}
+handles unrestricted lists). For common
+palettes the closed states of Section~\ref{sec:trap} leave a separate
+question. Can global maximality under the quotas, or a systematic
+exchange of several rows at a time, yield a shorter proof or smaller
+order bounds?
+
+\section{Scope of finite verification}\label{sec:checks}
+
+The companion program uses integer and rational arithmetic. It checks
+exact ceiling logarithms, rounded powers, the twelfth-power form of the
+growing weight estimate, and the pool and exchange margins on finite
+parameter grids. For inequalities needing only polynomial order it uses
+smaller test orders, and it checks bounds on exponents separately. It
+examines all $1{,}099$ labeled graphs of orders one through five,
+compares the odd-component test with exact partitions in $2{,}186$
+cases, and checks \eqref{eq:exchange} on induced pools and independent
+sets in that census. Other tests include menu estimates, witness-table
+indices, replay of selected shifts, cut and flow tests, and strong list
+transfers.
+
+The program carries out $24$ component conversions on unions of
+complete multipartite graphs, including boundary instances at $k=2t+1$
+and exact-threshold order with a short final block. For the connected
+construction with $k=4$ it exhausts the $140$ and $630$ reachable states
+at $q=3$ and $q=4$, respectively. It runs $39$ named negative checks.
+These are finite checks. The program does not execute the full
+large-order algorithm. All uniform asymptotic statements, large-order
+theorems, and running-time guarantees are proved analytically in the
+text. No formal proof assistant is used.
+
+\section*{Author contributions and use of AI}
+Qian Peng and Peiwei Wu conceived the research program, shaped the mathematical framework and proof strategy, and take responsibility for the content of the paper. An AI assistant (Antigravity) contributed to proof exploration, verification scripting, and manuscript drafting.
+
+\begin{thebibliography}{18}
+
+\bibitem{clw}
+B.-L. Chen, K.-W. Lih, and P.-L. Wu,
+\href{https://doi.org/10.1006/eujc.1994.1047}{Equitable coloring and the maximum degree},
+\emph{European J. Combin.} \textbf{15} (1994), no.~5, 443--447.
+
+\bibitem{cgr}
+G. Cordasco, L. Gargano, and A. A. Rescigno,
+\href{https://doi.org/10.1016/j.dam.2024.03.009}{Parameterized complexity for iterated type partitions and modular-width},
+\emph{Discrete Appl. Math.} \textbf{350} (2024), 100--122.
+
+\bibitem{ek}
+K. Edwards and A. D. King,
+\href{https://doi.org/10.37236/2666}{A superlocal version of Reed's conjecture},
+\emph{Electron. J. Combin.} \textbf{21} (2014), no.~4, Paper 4.48.
+
+\bibitem{hs}
+A. Hajnal and E. Szemer\'edi,
+Proof of a conjecture of P. Erd\H{o}s,
+in \emph{Combinatorial Theory and Its Applications, II}
+(Balatonf\"ured, 1969), Colloq. Math. Soc. J\'anos Bolyai, vol.~4,
+North-Holland, Amsterdam, 1970, 601--623.
+
+\bibitem{kkms}
+H. A. Kierstead, A. V. Kostochka, M. Mydlarz, and E. Szemer\'edi,
+\href{https://doi.org/10.1007/s00493-010-2483-5}{A fast algorithm for equitable coloring},
+\emph{Combinatorica} \textbf{30} (2010), no.~2, 217--224.
+
+\bibitem{kkx}
+H. A. Kierstead, A. V. Kostochka, and Z. Xiang,
+\href{https://doi.org/10.1002/jgt.23203}{Equitable list coloring of planar graphs with given maximum degree},
+\emph{J. Graph Theory} \textbf{108} (2024), no.~4, 832--838.
+
+\bibitem{kpw}
+A. V. Kostochka, M. J. Pelsmajer, and D. B. West,
+\href{https://doi.org/10.1002/jgt.10137}{A list analogue of equitable coloring},
+\emph{J. Graph Theory} \textbf{44} (2003), no.~3, 166--177.
+
+\bibitem{marashdeh}
+M. F. Marashdeh,
+A square-root law for equitable coloring,
+preprint, 2026,
+\href{https://arxiv.org/abs/2609.25041}{arXiv:2609.25041}.
+
+\bibitem{mr}
+M. Molloy and B. Reed,
+\emph{\href{https://doi.org/10.1007/978-3-642-04016-0}{Graph Colouring and the Probabilistic Method}},
+Algorithms and Combinatorics, vol.~23, Springer, Berlin, 2002.
+
+\bibitem{algorithm}
+Q. Peng and P. Wu,
+Deterministic polynomial-time coloring for Reed's conjecture up to the midpoint,
+preprint, Zenodo, 2026.
+\href{https://doi.org/10.5281/zenodo.25115585}{doi:10.5281/zenodo.25115585}.
+
+\bibitem{stronglist}
+Q. Peng and P. Wu,
+Deterministic Polynomial-Time Strongly Equitable List Coloring at the Maximum-Degree Threshold,
+preprint, Zenodo, 2026.
+\href{https://doi.org/10.5281/zenodo.25116835}{doi:10.5281/zenodo.25116835}.
+
+\bibitem{clwproof}
+Q. Peng and P. Wu,
+Proof of the Chen--Lih--Wu Conjecture on Equitable Coloring,
+preprint, Zenodo, 2026.
+\href{https://doi.org/10.5281/zenodo.25116079}{doi:10.5281/zenodo.25116079}.
+
+\bibitem{reed}
+B. Reed,
+\href{https://doi.org/10.1002/(SICI)1097-0118(199804)27:4<177::AID-JGT1>3.0.CO;2-K}{$\omega$, $\Delta$, and $\chi$},
+\emph{J. Graph Theory} \textbf{27} (1998), no.~4, 177--212.
+
+\bibitem{tutte}
+W. T. Tutte,
+\href{https://doi.org/10.1112/jlms/s1-22.2.107}{The factorization of linear graphs},
+\emph{J. London Math. Soc.} \textbf{s1-22} (1947), no.~2, 107--111.
+
+\bibitem{johansson}
+P. Wu and Q. Peng,
+Deterministic Polynomial-Time Equitable Johansson Coloring, Exact Second-Order Order Thresholds, and Equitable List and DP-Coloring,
+preprint, Zenodo, 2026.
+\href{https://doi.org/10.5281/zenodo.25122238}{doi:10.5281/zenodo.25122238}.
+
+\bibitem{hypergraph}
+P. Wu and Q. Peng,
+Optimal-Order Equitable Weak Coloring, Balanced Property B Thresholds, and Steiner Obstructions for Uniform Hypergraphs,
+preprint, Zenodo, 2026.
+\href{https://doi.org/10.5281/zenodo.25118041}{doi:10.5281/zenodo.25118041}.
+
+\bibitem{local}
+P. Wu and Q. Peng,
+Reed's colouring conjecture up to a square-root error: local and list bounds,
+preprint, Zenodo, 2026.
+\href{https://doi.org/10.5281/zenodo.25115320}{doi:10.5281/zenodo.25115320}.
+
+\bibitem{yen}
+C.-H. Yen,
+On $r$-equitable coloring of complete multipartite graphs,
+\href{https://arxiv.org/abs/1211.4340}{arXiv:1211.4340}, 2012.
+
+\end{thebibliography}
+\end{document}

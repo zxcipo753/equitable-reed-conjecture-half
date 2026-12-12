@@ -1,0 +1,11 @@
+*_LOCAL_ONLY*
+release/
+*.log
+*.aux
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+__pycache__/
+*.pyc
+.DS_Store

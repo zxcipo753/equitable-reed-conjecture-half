@@ -1,0 +1,28 @@
+{
+  "title": "Equitable coloring at the local Reed midpoint for sufficiently large orders",
+  "version": "1.0.0",
+  "publication_date": "2026-12-12",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "access_right": "open",
+  "license": "CC-BY-4.0",
+  "language": "eng",
+  "creators": [
+    {
+      "name": "Peng, Qian",
+      "orcid": "0009-0009-2486-2485"
+    },
+    {
+      "name": "Wu, Peiwei",
+      "orcid": "0009-0008-3096-1669"
+    }
+  ],
+  "description": "<p>Let D = max{2, Δ + 1}, ℓ = ⌈log₂ D⌉, and K = max<sub>x</sub> ⌈(d(x) + 1 + ω<sub>x</sub>)/2⌉, where ω<sub>x</sub> is the largest order of a clique containing x. For every k ≥ K + 2<sup>38</sup>⌈D<sup>2/3</sup>⌉, a graph of sufficiently large order in terms of D admits a proper coloring with any prescribed equitable class sizes. With s = 2<sup>20</sup>⌈D<sup>2/3</sup>⌉, h = 2<sup>31</sup>⌈Dℓ³/s⌉, and R = 2<sup>20h</sup>, every order n ≥ N = D<sup>4R</sup> suffices for existence. For n ≥ 2<sup>N</sup> a deterministic polynomial-time construction uses only the graph, palette size, and quotas. Disjoint copies of five-cycles with clique parts show that the leading saving of half the gap from Δ + 1 to the clique number is sharp.</p><p>For components of order at most B and integers t ≥ 1 and k ≥ 2t + 1, an ordinary (k − 2t)-coloring can be converted into an equitable k-coloring with any prescribed equitable sizes when n ≥ 128k(⌈k/t⌉ − 1)⌈B/t⌉. Under this order bound, taking t = 2<sup>20</sup>⌈√(Dℓ³)⌉ gives existence for k ≥ K + 2<sup>18</sup>t. The conversion uses groups of components that omit specified blocks of colors and a cycle of transfers between blocks.</p><p>For k &lt; n ≤ 2k, failure is equivalent to a deletion of b vertices from the complement leaving more than 2k − n + b odd components. For odd k ≥ 3, a balanced complete bipartite graph with parts of order (3k − 1)/2 and one isolated vertex fails at n = 2Δ + 1 with quota three. A separate connected bipartite family has feasible quotas but a one-hole state from which unique-neighbor shifts and full-class jumps cannot complete the coloring.</p><p>A self-contained all-orders transfer construction shows that lists of size at least k ≥ max{1, 2Δ} admit a strongly equitable proper coloring in which each name occurs at most Q = ⌈n/k⌉ times and at most n − (Q − 1)k names reach Q. A map onto k bins that is surjective on each vertex's list, constant on occurrences of each global name, and constant on forbidden pairs lifts the large-order bound to compatible correspondence systems.</p>",
+  "keywords": [
+    "equitable coloring",
+    "Reed's conjecture",
+    "graph coloring",
+    "independent sets",
+    "list coloring"
+  ]
+}
